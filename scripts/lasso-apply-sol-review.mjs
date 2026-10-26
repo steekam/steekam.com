@@ -8,6 +8,14 @@ const batchFiles = [
   path.resolve(root, 'data/sol-review-batch-01.json'),
   path.resolve(root, 'data/sol-review-batch-02.json'),
   path.resolve(root, 'data/sol-review-batch-03.json'),
+  path.resolve(root, 'data/sol-review-batch-04.json'),
+  path.resolve(root, 'data/sol-review-batch-05.json'),
+  path.resolve(root, 'data/sol-review-batch-06.json'),
+  path.resolve(root, 'data/sol-review-batch-07.json'),
+  path.resolve(root, 'data/sol-review-batch-08.json'),
+  path.resolve(root, 'data/sol-review-batch-09.json'),
+  path.resolve(root, 'data/sol-review-batch-10.json'),
+  path.resolve(root, 'data/sol-review-batch-11.json'),
 ];
 
 const index = JSON.parse(await readFile(indexFile, 'utf8'));

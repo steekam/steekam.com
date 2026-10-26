@@ -208,12 +208,16 @@ const themeLabel = (theme: string) => theme.replace(/\b\w/g, (letter) => letter.
       const text = quoteShareText(quote);
       const shareApi = Reflect.get(navigator, 'share') as ((data: ShareData) => Promise<void>) | undefined;
       if (typeof shareApi === 'function') {
-        await shareApi.call(navigator, { title: 'The Lasso Away', text, url });
-        onMessage('Ready to send.');
-      } else {
-        await copyText(`${text}\n${url}`);
-        onMessage('Copied.');
+        try {
+          await shareApi.call(navigator, { title: 'The Lasso Away', text, url });
+          onMessage('Shared.');
+          return;
+        } catch {
+          // Some desktop browsers expose Web Share without presenting a chooser.
+        }
       }
+      await copyText(`${text}\n${url}`);
+      onMessage('Copied.');
     };
 
     let activeLibraryTheme = 'all';
@@ -266,7 +270,7 @@ const themeLabel = (theme: string) => theme.replace(/\b\w/g, (letter) => letter.
       shareQuote(currentQuote(), (message) => {
         feedback.textContent = message;
         window.setTimeout(() => { feedback.textContent = ''; }, 2800);
-      }).catch(() => { feedback.textContent = 'Share cancelled.'; });
+      }).catch(() => { feedback.textContent = 'Share unavailable.'; });
     });
     app.querySelector<HTMLButtonElement>('[data-copy-quote]')?.addEventListener('click', () => {
       const quote = currentQuote();
@@ -291,7 +295,7 @@ const themeLabel = (theme: string) => theme.replace(/\b\w/g, (letter) => letter.
         };
 
         if (button.dataset.listAction === 'share') {
-          shareQuote(quote, (message) => setTemporaryLabel(message === 'Copied.' ? 'Copied' : 'Shared')).catch(() => setTemporaryLabel('Cancelled'));
+          shareQuote(quote, (message) => setTemporaryLabel(message === 'Copied.' ? 'Copied' : 'Shared')).catch(() => setTemporaryLabel('Unavailable'));
           return;
         }
 

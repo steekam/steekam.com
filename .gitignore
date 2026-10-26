@@ -33,7 +33,12 @@ data/transcripts/*
 !data/transcripts/README.md
 !data/transcripts/manifest.json
 data/lasso-quote-index.json
+data/lasso-anecdote-index.json
+data/lasso-anecdote-audit.json
+data/lasso-anecdote-review.json
 public/data/lasso-review.json
+public/data/lasso-anecdotes.json
+public/data/lasso-anecdotes-approved.json
 public/data/lasso-approved.json
 data/lasso-approved-audit.json
 data/lasso-scene-manifest.json

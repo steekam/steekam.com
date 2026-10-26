@@ -1,19 +1,16 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { absoluteUrl } from '@/lib/seo';
-import { lassoQuotes } from '@/data/lasso-quotes';
-
-const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3c643xqonfzy';
 ---
 
 <Layout
-  title="Transcript desk · The Lasso Away | Kamau Wanyee"
-  headline="Build the library."
-  description="A local review desk for building The Lasso Away quote library from transcript files."
+  title="Curation desk · The Lasso Away | Kamau Wanyee"
+  headline="Curate the lines."
+  description="A local-only second pass for curating The Lasso Away quote library."
   image={absoluteUrl('/og/ted-lasso-wisdom.png')}
   imageAlt="The Lasso Away — an illustrated football huddle reaching toward a BELIEVE sign"
   pageKind="topics"
-  tags={['Ted Lasso', 'transcripts', 'review']}
+  tags={['Ted Lasso', 'transcripts', 'local review']}
   noindex
   immersive
 >
@@ -23,30 +20,37 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
         <span class="review-wordmark__mark" aria-hidden="true">L</span>
         <span>The Lasso Away</span>
       </a>
-      <nav class="review-topbar__nav" aria-label="Transcript desk">
-        <a href="/projects/the-lasso-way/#all-lines">Published library</a>
+      <nav class="review-topbar__nav" aria-label="Curation desk">
+        <span>Local only</span>
         <a href="/projects/the-lasso-way/">Published library</a>
       </nav>
     </header>
 
     <main>
       <section class="review-hero" aria-labelledby="review-heading">
-        <h1 id="review-heading">Build the library.</h1>
-        <p>Load transcripts. Keep only the lines worth keeping.</p>
+        <p class="review-kicker">Second pass · line curation</p>
+        <h1 id="review-heading">Curate the lines.</h1>
+        <p>Keep the lines that still mean something without the scene around them.</p>
       </section>
 
-      <section class="review-import" aria-labelledby="import-heading">
+      <nav class="review-switcher" role="tablist" aria-label="Curation pass">
+        <button type="button" role="tab" data-review-view="candidates" aria-controls="review-candidates" aria-selected="false">New candidates</button>
+        <button type="button" role="tab" class="is-active" data-review-view="published" aria-controls="review-published" aria-selected="true">Published lines</button>
+      </nav>
+
+      <section id="review-candidates" class="review-import" role="tabpanel" data-review-view-panel="candidates" data-transcript-desk aria-labelledby="transcript-heading" hidden>
         <div class="review-section-head">
           <div>
-            <h2 id="import-heading">Bring in transcripts.</h2>
-            <p>Files stay in this browser. Nothing uploads.</p>
+            <p class="review-kicker">Candidate inbox</p>
+            <h2 id="transcript-heading">New from transcripts.</h2>
+            <p><span data-queue-total>0</span> candidates · <span data-published-count>0</span> in the library</p>
           </div>
-          <p class="review-local-note">Local workbench</p>
+          <p class="review-local-note">Lines and stories together</p>
         </div>
 
         <div class="review-import__grid">
           <div class="review-import__files">
-            <p class="review-label">Load files</p>
+            <p class="review-label">Load transcripts</p>
             <div class="review-import__actions">
               <label class="review-button review-button--solid">
                 Choose files
@@ -57,69 +61,90 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
                 <input type="file" accept=".txt,.srt,.vtt" multiple webkitdirectory directory data-folder-input />
               </label>
             </div>
-            <p class="review-help">Accepts TXT, SRT, and VTT. Name files <code>S01E01 - Pilot.vtt</code> when you can.</p>
+            <p class="review-help">Generated candidates are already loaded. Add a transcript only when testing a new pass.</p>
           </div>
-
           <form class="review-paste" data-paste-form>
-            <label class="review-label" for="source-label">Paste one transcript</label>
-            <input id="source-label" type="text" placeholder="S01E01 — Pilot" data-source-label />
-            <textarea id="transcript-text" rows="5" placeholder="Paste transcript text here" data-paste-text></textarea>
-            <button type="submit" class="review-button review-button--solid">Add to queue</button>
+            <label class="review-label" for="transcript-source-label">Paste a transcript</label>
+            <input id="transcript-source-label" type="text" placeholder="S01E01 · Pilot" data-source-label />
+            <textarea id="transcript-paste" placeholder="Paste TXT, SRT, or VTT text" data-paste-text></textarea>
+            <button class="review-button" type="submit">Add to queue</button>
           </form>
         </div>
+
+        <div class="review-toolbar">
+          <label class="review-filter" for="transcript-filter-input">
+            <span>Find a line</span>
+            <input id="transcript-filter-input" type="search" placeholder="story, memory, courage, S03E12" data-review-filter />
+          </label>
+          <div class="review-statuses" aria-label="Transcript review view">
+            <button type="button" class="is-active" data-status-filter="pending" aria-pressed="true">Pending</button>
+            <button type="button" data-status-filter="keep" aria-pressed="false">Kept</button>
+            <button type="button" data-status-filter="maybe" aria-pressed="false">Maybe</button>
+            <button type="button" data-status-filter="skip" aria-pressed="false">Skipped</button>
+            <button type="button" data-status-filter="all" aria-pressed="false">All</button>
+          </div>
+        </div>
+
+        <div class="review-actions" role="group" aria-label="Transcript review actions">
+          <button type="button" class="review-button" data-export-review>Export review</button>
+          <button type="button" class="review-button" data-export-kept>Export kept lines</button>
+          <button type="button" class="review-button review-button--text" data-clear-review>Clear local queue</button>
+        </div>
+
         <p class="review-feedback" data-import-feedback role="status" aria-live="polite"></p>
+        <div class="review-queue__list" data-review-list aria-live="polite"></div>
+        <div class="review-empty" data-review-empty hidden>
+          <p>No candidates in this view.</p>
+          <span>Try another filter or clear the search.</span>
+        </div>
       </section>
 
-      <section class="review-queue" aria-labelledby="queue-heading">
-        <div class="review-section-head review-section-head--queue">
+      <section id="review-published" class="review-queue" role="tabpanel" data-review-view-panel="published" data-approved-desk aria-labelledby="queue-heading">
+        <div class="review-section-head">
           <div>
-            <h2 id="queue-heading">Review queue.</h2>
-            <p><span data-queue-total>0</span> candidates · <span data-published-count>{lassoQuotes.length}</span> published</p>
+            <p class="review-kicker">Published library</p>
+            <h2 id="queue-heading">Lines in the library.</h2>
+            <p><span data-review-visible>0</span> shown · <span data-review-total>0</span> approved · <span data-review-removed>0</span> staged for removal</p>
           </div>
-          <div class="review-exports">
-            <button type="button" class="review-button" data-export-review>Export review</button>
-            <button type="button" class="review-button review-button--solid" data-export-kept>Export kept lines</button>
-            <button type="button" class="review-button review-button--text" data-clear-review>Reset local queue</button>
-          </div>
+          <p class="review-local-note">Nothing leaves this browser.</p>
         </div>
 
         <div class="review-toolbar">
           <label class="review-filter" for="review-filter-input">
-            <span>Filter</span>
-            <input id="review-filter-input" type="search" placeholder="hope, courage, S01E01" data-review-filter />
+            <span>Find a line</span>
+            <input id="review-filter-input" type="search" placeholder="hope, courage, S03E12" data-review-filter />
           </label>
-          <div class="review-statuses" aria-label="Review status">
-            <button type="button" class="is-active" data-status-filter="pending" aria-pressed="true">To review</button>
+          <div class="review-statuses" aria-label="Curation view">
+            <button type="button" class="is-active" data-status-filter="active" aria-pressed="true">Active</button>
+            <button type="button" data-status-filter="staged" aria-pressed="false">Staged</button>
             <button type="button" data-status-filter="all" aria-pressed="false">All</button>
-            <button type="button" data-status-filter="keep" aria-pressed="false">Keep</button>
-            <button type="button" data-status-filter="maybe" aria-pressed="false">Maybe</button>
-            <button type="button" data-status-filter="skip" aria-pressed="false">Skip</button>
           </div>
         </div>
 
+        <div class="review-actions" role="group" aria-label="Curation actions">
+          <span><strong data-review-selected>0</strong> selected</span>
+          <button type="button" class="review-button review-button--solid" data-remove-selected disabled>Remove selected</button>
+          <button type="button" class="review-button" data-export-curation>Export changes</button>
+          <button type="button" class="review-button review-button--text" data-reset-curation>Reset staged removals</button>
+        </div>
+
+        <p class="review-feedback" data-review-feedback role="status" aria-live="polite"></p>
         <div class="review-queue__list" data-review-list aria-live="polite"></div>
-        <div class="review-empty" data-review-empty>
-          <p>No lines waiting.</p>
-          <span>Load a transcript above to start the desk.</span>
+        <div class="review-empty" data-review-empty hidden>
+          <p>No lines in this view.</p>
+          <span>Try another filter or clear the search.</span>
         </div>
       </section>
 
-      <section class="review-library" aria-labelledby="library-heading">
-        <div class="review-section-head">
-          <div>
-            <h2 id="library-heading">Already published.</h2>
-            <p>The current library stays separate until a line earns its place.</p>
-          </div>
-          <a href={appleTvUrl} target="_blank" rel="noopener noreferrer">Apple TV source</a>
-        </div>
-        <div class="review-library__list">
-          {lassoQuotes.map((quote) => (
-            <a class="review-library__item" href={`/projects/the-lasso-way/?quote=${quote.id}`}>
-              <span>“{quote.text}”</span>
-              <small>S{quote.season} · E{quote.episode} · {quote.episodeTitle}</small>
-            </a>
-          ))}
-        </div>
+      <section class="review-contract" aria-labelledby="contract-heading">
+        <p class="review-kicker">How this lands</p>
+        <h2 id="contract-heading">A small, reversible edit.</h2>
+        <ol>
+          <li>Select lines that are only useful in context.</li>
+          <li>Click <strong>Remove selected</strong>. The browser stages those IDs locally.</li>
+          <li>Click <strong>Export changes</strong>, save it as <code>data/lasso-curation.json</code>, then run <code>npm run lasso:curate</code>.</li>
+        </ol>
+        <p class="review-contract__note">Story-shaped candidates carry their narrative signals and episode provenance with them.</p>
       </section>
     </main>
 
@@ -130,12 +155,13 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
   </div>
 
   <script>
-    import { extractCandidates, formatSource, isTranscriptFile, rankCandidates } from '@/lib/lasso-transcript.js';
+    import { extractAnecdoteCandidates, extractCandidates, formatSource, isTranscriptFile, rankCandidates } from '@/lib/lasso-transcript.js';
 
-    const root = document.querySelector<HTMLElement>('[data-lasso-review]');
+    const root = document.querySelector<HTMLElement>('[data-transcript-desk]');
     if (!root) throw new Error('Transcript desk root not found');
 
-    const storageKey = 'the-lasso-way-review-v1';
+    const storageKey = 'the-lasso-way-review-v3';
+    const legacyStorageKey = 'the-lasso-way-review-v2';
     const reviewList = root.querySelector<HTMLElement>('[data-review-list]');
     const emptyState = root.querySelector<HTMLElement>('[data-review-empty]');
     const totalCount = root.querySelector<HTMLElement>('[data-queue-total]');
@@ -152,27 +178,62 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
       throw new Error('Transcript desk controls not found');
     }
 
-    let candidates = loadSavedCandidates();
+    const savedState = loadSavedState();
+    let candidates = savedState.added;
+    let generatedCandidates = new Map();
     let statusFilter = 'pending';
 
-    function loadSavedCandidates() {
-      const saved = window.localStorage.getItem(storageKey);
-      if (saved) return JSON.parse(saved);
-      return [];
+    function loadSavedState() {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(storageKey) || '{}');
+        const legacy = JSON.parse(window.localStorage.getItem(legacyStorageKey) || '[]');
+        const overrides = new Map();
+        (Array.isArray(saved.overrides) ? saved.overrides : []).forEach((candidate) => overrides.set(candidate.id, candidate));
+        (Array.isArray(legacy) ? legacy : []).forEach((candidate) => {
+          if (!overrides.has(candidate.id)) overrides.set(candidate.id, candidate);
+        });
+        return {
+          overrides,
+          added: Array.isArray(saved.added) ? saved.added : [],
+        };
+      } catch {
+        return { overrides: new Map(), added: [] };
+      }
     }
 
     async function loadGeneratedQueue() {
-      if (candidates.length) return;
       const response = await fetch('/data/lasso-review.json', { cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
-      candidates = Array.isArray(data.candidates) ? data.candidates : [];
+      const generated = Array.isArray(data.candidates) ? data.candidates : [];
+      generatedCandidates = new Map(generated.map((candidate) => [candidate.id, candidate]));
+      candidates = generated.map((candidate) => {
+        const saved = savedState.overrides.get(candidate.id);
+        return saved ? { ...candidate, ...saved, kind: candidate.kind || saved.kind || 'line' } : candidate;
+      }).concat(savedState.added);
       persist();
       render();
     }
 
     function persist() {
-      window.localStorage.setItem(storageKey, JSON.stringify(candidates));
+      const changed = candidates
+        .filter((candidate) => !generatedCandidates.has(candidate.id) || ['status', 'text', 'speaker', 'situation', 'themes', 'reviewedAt', 'metadataEditedAt'].some((field) => JSON.stringify(candidate[field]) !== JSON.stringify(generatedCandidates.get(candidate.id)[field])))
+        .map((candidate) => {
+          const fields = ['id', 'status', 'text', 'speaker', 'situation', 'themes', 'reviewedAt', 'metadataEditedAt'];
+          return Object.fromEntries(fields.filter((field) => candidate[field] !== undefined).map((field) => [field, candidate[field]]));
+        });
+      const payload = JSON.stringify({ version: 3, overrides: changed.filter((candidate) => generatedCandidates.has(candidate.id)), added: changed.filter((candidate) => !generatedCandidates.has(candidate.id)) });
+      try {
+        window.localStorage.setItem(storageKey, payload);
+        window.localStorage.removeItem(legacyStorageKey);
+      } catch {
+        try {
+          window.localStorage.removeItem(legacyStorageKey);
+          window.localStorage.setItem(storageKey, payload);
+        } catch {
+          setFeedback('Browser storage is full; export the queue to keep changes.');
+        }
+      }
     }
 
     function setFeedback(message) {
@@ -195,7 +256,9 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
       const files = [...fileList].filter((file) => isTranscriptFile(file.name));
       const items = [];
       for (const file of files) {
-        items.push(...extractCandidates(await file.text(), file.name, file.webkitRelativePath || file.name));
+        const raw = await file.text();
+        const sourcePath = file.webkitRelativePath || file.name;
+        items.push(...extractCandidates(raw, file.name, sourcePath), ...extractAnecdoteCandidates(raw, file.name, sourcePath));
       }
       addCandidates(items, files.length);
     }
@@ -204,7 +267,7 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
       const query = filterInput.value.trim().toLowerCase();
       const matchesStatus = statusFilter === 'all' || candidate.status === statusFilter;
       const provenance = (candidate.provenance || []).flatMap((source) => [source.sourceName, source.sourcePath, source.episodeTitle]);
-      const haystack = [candidate.text, candidate.sourceName, candidate.episodeTitle, candidate.season && `S${candidate.season}`, candidate.episode && `E${candidate.episode}`, ...provenance, ...(candidate.signals || [])].filter(Boolean).join(' ').toLowerCase();
+      const haystack = [candidate.text, candidate.kind, candidate.story?.shape, candidate.sourceName, candidate.episodeTitle, candidate.season && `S${candidate.season}`, candidate.episode && `E${candidate.episode}`, ...provenance, ...(candidate.signals || [])].filter(Boolean).join(' ').toLowerCase();
       return matchesStatus && (!query || haystack.includes(query));
     }
 
@@ -212,7 +275,7 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
       const visible = candidates.filter(matches);
       reviewList.innerHTML = '';
       totalCount.textContent = String(candidates.length);
-      publishedCount.textContent = String(8 + candidates.filter((candidate) => candidate.status === 'keep').length);
+      publishedCount.textContent = String(candidates.filter((candidate) => candidate.status === 'keep').length);
       emptyState.hidden = visible.length > 0;
 
       visible.forEach((candidate) => reviewList.append(createCandidate(candidate)));
@@ -220,7 +283,7 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
 
     function createCandidate(candidate) {
       const entry = document.createElement('article');
-      entry.className = 'review-entry';
+      entry.className = `review-entry review-entry--transcript${candidate.kind === 'anecdote' ? ' review-entry--story' : ''}`;
       entry.dataset.status = candidate.status;
 
       const content = document.createElement('div');
@@ -228,11 +291,17 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
       const source = document.createElement('p');
       source.className = 'review-entry__source';
       source.textContent = formatSource(candidate);
+      const kind = document.createElement('span');
+      kind.className = 'review-entry__kind';
+      kind.textContent = candidate.kind === 'anecdote' ? 'Story-shaped' : 'Line';
+      source.append(' · ', kind);
       const quote = document.createElement('blockquote');
       quote.textContent = `“${candidate.text}”`;
       const context = document.createElement('p');
       context.className = 'review-entry__context';
-      context.textContent = candidate.context || 'No surrounding context captured.';
+      context.textContent = candidate.kind === 'anecdote'
+        ? `Story shape: ${candidate.story?.shape || 'conversation'} · ${candidate.window?.sentenceCount || 2} sentences`
+        : candidate.context || 'No surrounding context captured.';
       content.append(source, quote, context);
 
       if (candidate.duplicateCount > 0) {
@@ -365,7 +434,8 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
         return;
       }
       const source = sourceLabel.value.trim() || 'Pasted transcript';
-      addCandidates(extractCandidates(text, source, `pasted-${Date.now()}-${source}`), 1);
+      const sourcePath = `pasted-${Date.now()}-${source}`;
+      addCandidates([...extractCandidates(text, source, sourcePath), ...extractAnecdoteCandidates(text, source, sourcePath)], 1);
       pasteText.value = '';
     });
     filterInput.addEventListener('input', render);
@@ -395,9 +465,259 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
     render();
     loadGeneratedQueue();
   </script>
+
+  <script>
+    type ApprovedQuote = {
+      id: string;
+      text: string;
+      speaker: string;
+      season: number;
+      episode: number;
+      episodeTitle: string;
+      situation?: string;
+      themes?: string[];
+    };
+
+    type ReviewMeta = {
+      context?: string;
+      score?: number;
+      rank?: number;
+      sourceName?: string;
+    };
+
+    const root = document.querySelector<HTMLElement>('[data-approved-desk]');
+    if (!root) throw new Error('Curation desk root not found');
+
+    const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+    if (!localHosts.has(window.location.hostname)) {
+      root.innerHTML = '<main class="review-blocked"><h1>Local desk only.</h1><p>This review interface is available on the local development server.</p></main>';
+      throw new Error('Curation desk is local-only');
+    }
+
+    const storageKey = 'the-lasso-way-curation-v1';
+    const reviewList = root.querySelector<HTMLElement>('[data-review-list]');
+    const emptyState = root.querySelector<HTMLElement>('[data-review-empty]');
+    const visibleCount = root.querySelector<HTMLElement>('[data-review-visible]');
+    const totalCount = root.querySelector<HTMLElement>('[data-review-total]');
+    const removedCount = root.querySelector<HTMLElement>('[data-review-removed]');
+    const selectedCount = root.querySelector<HTMLElement>('[data-review-selected]');
+    const filterInput = root.querySelector<HTMLInputElement>('[data-review-filter]');
+    const feedback = root.querySelector<HTMLElement>('[data-review-feedback]');
+    const removeButton = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
+    const statusButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-status-filter]')];
+
+    if (!reviewList || !emptyState || !visibleCount || !totalCount || !removedCount || !selectedCount || !filterInput || !feedback || !removeButton) {
+      throw new Error('Curation desk controls not found');
+    }
+
+    let quotes: ApprovedQuote[] = [];
+    let reviewMeta = new Map<string, ReviewMeta>();
+    let removedIds = loadRemovedIds();
+    let selectedIds = new Set<string>();
+    let statusFilter = 'active';
+
+    function loadRemovedIds() {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(storageKey) || '{}');
+        return new Set<string>(Array.isArray(saved.removedIds) ? saved.removedIds : []);
+      } catch {
+        return new Set<string>();
+      }
+    }
+
+    function persist() {
+      window.localStorage.setItem(storageKey, JSON.stringify({
+        version: 1,
+        source: 'public/data/lasso-approved.json',
+        updatedAt: new Date().toISOString(),
+        removedIds: [...removedIds],
+      }));
+    }
+
+    function setFeedback(message: string) {
+      feedback.textContent = message;
+      window.setTimeout(() => {
+        if (feedback.textContent === message) feedback.textContent = '';
+      }, 5000);
+    }
+
+    function matches(quote: ApprovedQuote) {
+      const query = filterInput.value.trim().toLowerCase();
+      const isRemoved = removedIds.has(quote.id);
+      const matchesStatus = statusFilter === 'all' || (statusFilter === 'staged' ? isRemoved : !isRemoved);
+      const meta = reviewMeta.get(quote.id);
+      const haystack = [
+        quote.text,
+        quote.episodeTitle,
+        `S${quote.season}`,
+        `E${quote.episode}`,
+        quote.situation,
+        ...(quote.themes || []),
+        meta?.context,
+        meta?.sourceName,
+      ].filter(Boolean).join(' ').toLowerCase();
+      return matchesStatus && (!query || haystack.includes(query));
+    }
+
+    function render() {
+      const visible = quotes.filter(matches);
+      reviewList.innerHTML = '';
+      visibleCount.textContent = String(visible.length);
+      totalCount.textContent = String(quotes.length);
+      removedCount.textContent = String([...removedIds].filter((id) => quotes.some((quote) => quote.id === id)).length);
+      selectedCount.textContent = String(selectedIds.size);
+      removeButton.disabled = selectedIds.size === 0;
+      emptyState.hidden = visible.length > 0;
+      visible.forEach((quote) => reviewList.append(createQuote(quote)));
+    }
+
+    function createQuote(quote: ApprovedQuote) {
+      const isRemoved = removedIds.has(quote.id);
+      const entry = document.createElement('article');
+      entry.className = `review-entry review-entry--approved${isRemoved ? ' is-staged' : ''}`;
+
+      const selectLabel = document.createElement('label');
+      selectLabel.className = 'review-entry__select';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = selectedIds.has(quote.id);
+      checkbox.disabled = isRemoved;
+      checkbox.setAttribute('aria-label', `Stage “${quote.text}” for removal`);
+      selectLabel.title = isRemoved ? 'This line is staged for removal' : 'Stage this line for removal';
+      selectLabel.classList.toggle('is-selected', checkbox.checked);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) selectedIds.add(quote.id);
+        else selectedIds.delete(quote.id);
+        selectLabel.classList.toggle('is-selected', checkbox.checked);
+        render();
+      });
+      selectLabel.append(checkbox);
+
+      const content = document.createElement('div');
+      content.className = 'review-entry__content';
+      const source = document.createElement('p');
+      source.className = 'review-entry__source';
+      source.textContent = `S${quote.season} · E${quote.episode} · ${quote.episodeTitle}`;
+      const quoteText = document.createElement('blockquote');
+      quoteText.textContent = `“${quote.text}”`;
+      const context = document.createElement('p');
+      context.className = 'review-entry__context';
+      context.textContent = reviewMeta.get(quote.id)?.context || 'No scene context captured.';
+      content.append(source, quoteText, context);
+
+      const aside = document.createElement('div');
+      aside.className = 'review-entry__aside';
+      const status = document.createElement('span');
+      status.className = `review-entry__status ${isRemoved ? 'review-entry__status--staged' : ''}`;
+      status.textContent = isRemoved ? 'Staged for removal' : 'Approved';
+      const meta = document.createElement('small');
+      const details = reviewMeta.get(quote.id);
+      meta.textContent = details?.score ? `Score ${details.score} · Rank ${details.rank}` : 'Transcript candidate';
+      aside.append(status, meta);
+
+      if (isRemoved) {
+        const restore = document.createElement('button');
+        restore.type = 'button';
+        restore.className = 'review-button review-button--text';
+        restore.textContent = 'Restore';
+        restore.addEventListener('click', () => {
+          removedIds.delete(quote.id);
+          persist();
+          render();
+          setFeedback('Line restored to the active set.');
+        });
+        aside.append(restore);
+      }
+
+      entry.append(selectLabel, content, aside);
+      return entry;
+    }
+
+    async function loadQuotes() {
+      const [approvedResponse, reviewResponse] = await Promise.all([
+        fetch('/data/lasso-approved.json', { cache: 'no-store' }),
+        fetch('/data/lasso-review.json', { cache: 'no-store' }),
+      ]);
+      if (!approvedResponse.ok || !reviewResponse.ok) throw new Error('Local quote data unavailable');
+      const approvedData = await approvedResponse.json();
+      const reviewData = await reviewResponse.json();
+      quotes = Array.isArray(approvedData.quotes) ? approvedData.quotes : [];
+      reviewMeta = new Map((reviewData.candidates || []).map((candidate: ApprovedQuote & ReviewMeta) => [candidate.id, candidate]));
+      removedIds = new Set([...removedIds].filter((id) => quotes.some((quote) => quote.id === id)));
+      render();
+    }
+
+    function downloadJson() {
+      const payload = {
+        version: 1,
+        source: 'public/data/lasso-approved.json',
+        exportedAt: new Date().toISOString(),
+        removedIds: [...removedIds],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'lasso-curation.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      setFeedback(`Exported ${removedIds.size} staged removal${removedIds.size === 1 ? '' : 's'}.`);
+    }
+
+    filterInput.addEventListener('input', render);
+    statusButtons.forEach((button) => button.addEventListener('click', () => {
+      statusFilter = button.dataset.statusFilter || 'active';
+      statusButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      render();
+    }));
+    removeButton.addEventListener('click', () => {
+      const count = selectedIds.size;
+      selectedIds.forEach((id) => removedIds.add(id));
+      selectedIds.clear();
+      persist();
+      render();
+      setFeedback(`${count} line${count === 1 ? '' : 's'} staged for removal. Export changes when ready.`);
+    });
+    root.querySelector<HTMLButtonElement>('[data-export-curation]')?.addEventListener('click', downloadJson);
+    root.querySelector<HTMLButtonElement>('[data-reset-curation]')?.addEventListener('click', () => {
+      if (!removedIds.size || !window.confirm('Reset all staged removals in this browser?')) return;
+      removedIds.clear();
+      selectedIds.clear();
+      persist();
+      render();
+      setFeedback('Staged removals reset.');
+    });
+
+    render();
+    loadQuotes().catch(() => setFeedback('Run the local Astro server to load the approved quote set.'));
+  </script>
+
+  <script>
+    const viewButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-review-view]')];
+    const viewPanels = [...document.querySelectorAll<HTMLElement>('[data-review-view-panel]')];
+
+    function selectReviewView(view: string) {
+      viewButtons.forEach((button) => {
+        const active = button.dataset.reviewView === view;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+      viewPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.reviewViewPanel !== view;
+      });
+    }
+
+    viewButtons.forEach((button) => button.addEventListener('click', () => {
+      selectReviewView(button.dataset.reviewView || 'candidates');
+    }));
+  </script>
 </Layout>
 
-<style>
+<style is:global>
   .review-page {
     --ink: #f5f0dd;
     --ink-soft: #c1c5b1;
@@ -449,6 +769,11 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
   .review-paste .review-button { justify-self: start; }
   .review-feedback { min-height: 1.25rem; margin: 1.5rem 0 0; color: var(--yellow); font-size: .8rem; }
 
+  .review-switcher { display: flex; width: min(1180px, calc(100% - 3rem)); margin-inline: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .review-switcher button { flex: 1; padding: .9rem 1rem; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink-soft); cursor: pointer; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-align: left; text-transform: uppercase; }
+  .review-switcher button:last-child { border-right: 0; }
+  .review-switcher button:hover, .review-switcher button:focus-visible, .review-switcher button.is-active { background: rgba(239, 200, 75, .12); color: var(--yellow); }
+
   .review-section-head--queue { align-items: center; }
   .review-section-head--queue > div:first-child p { margin-top: .65rem; }
   .review-exports { display: flex; flex-wrap: wrap; gap: .65rem; justify-content: end; }
@@ -460,11 +785,14 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
   .review-statuses button { padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: .72rem; }
   .review-statuses button:hover, .review-statuses button:focus-visible, .review-statuses button.is-active { border-color: var(--yellow); background: var(--yellow); color: var(--navy-deep); }
   .review-queue__list { border-bottom: 1px solid var(--line); }
-  .review-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: 2rem; padding-block: 1.75rem; border-bottom: 1px solid var(--line); }
+  .review-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
   .review-entry:last-child { border-bottom: 0; }
-  .review-entry__source { margin: 0 0 1rem; color: var(--yellow); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .review-entry blockquote { max-width: 34ch; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.55rem, 3vw, 2.7rem); letter-spacing: -.05em; line-height: .98; }
-  .review-entry__context { max-width: 70ch; margin: 1.25rem 0 0; color: var(--ink-soft); font-size: .84rem; line-height: 1.5; }
+  .review-entry--story { border-left: 3px solid var(--yellow); padding-left: 1rem; }
+  .review-entry.review-entry--transcript { grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem); }
+  .review-entry__source { margin: 0 0 .65rem; color: var(--yellow); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .review-entry__kind { color: var(--ink-soft); }
+  .review-entry blockquote { max-width: 42ch; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.4rem, 2.6vw, 2.25rem); letter-spacing: -.05em; line-height: 1.02; }
+  .review-entry__context { max-width: 70ch; margin: .85rem 0 0; color: var(--ink-soft); font-size: .8rem; line-height: 1.45; }
   .review-entry__provenance { max-width: 70ch; margin: .75rem 0 0; color: var(--yellow); font-size: .72rem; line-height: 1.4; }
   .review-entry__metadata { margin-top: 1rem; border-top: 1px solid rgba(245, 240, 221, .14); padding-top: .8rem; }
   .review-entry__metadata summary { color: var(--ink-soft); cursor: pointer; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -472,7 +800,7 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
   .review-entry__metadata-field { display: grid; gap: .35rem; color: var(--ink-soft); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; }
   .review-entry__metadata-field input { width: 100%; border: 1px solid var(--line); background: rgba(245, 240, 221, .035); color: var(--ink); padding: .55rem .6rem; font-size: .78rem; letter-spacing: 0; text-transform: none; }
   .review-entry__metadata .review-button { margin-top: .7rem; }
-  .review-entry__aside { display: flex; flex-direction: column; align-items: start; gap: 1rem; }
+  .review-entry__aside { display: flex; flex-direction: column; align-items: start; gap: .65rem; }
   .review-entry__status { color: var(--ink-soft); font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
   .review-entry__status--keep { color: var(--yellow); }
   .review-entry__status--skip { color: var(--red); }
@@ -507,7 +835,7 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
   }
 
   @media (max-width: 560px) {
-    .review-topbar, .review-hero, .review-import, .review-queue, .review-library, .review-footer { width: min(100% - 2rem, 1180px); }
+    .review-topbar, .review-hero, .review-import, .review-queue, .review-library, .review-footer, .review-switcher { width: min(100% - 2rem, 1180px); }
     .review-topbar { min-height: 4.5rem; }
     .review-topbar__nav { gap: .75rem; }
     .review-topbar__nav a { font-size: .62rem; }
@@ -524,5 +852,141 @@ const appleTvUrl = 'https://tv.apple.com/us/show/ted-lasso/umc.cmc.vtoh0mn0xn7t3
 
   @media (prefers-reduced-motion: reduce) {
     .review-button, .review-statuses button { transition: none; }
+  }
+
+  .review-topbar__nav { align-items: center; }
+  .review-topbar__nav span { color: var(--ink-soft); text-decoration: none; }
+  .review-kicker { margin: 0; color: var(--yellow); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-top: 1.5rem; color: var(--ink-soft); font-size: .8rem; }
+  .review-actions strong { color: var(--ink); }
+  .review-button:disabled { cursor: not-allowed; opacity: .35; }
+  .review-entry { grid-template-columns: minmax(8rem, 9rem) minmax(0, 1fr) minmax(12rem, 15rem); }
+  .review-entry__select { display: flex; align-items: center; gap: .55rem; min-height: 2.8rem; padding: .55rem .65rem; border: 1px solid var(--line); background: rgba(245, 240, 221, .035); color: var(--ink-soft); cursor: pointer; font-size: .68rem; font-weight: 700; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; transition: border-color .2s ease, background-color .2s ease, color .2s ease; }
+  .review-entry__select:hover, .review-entry__select:focus-within, .review-entry__select.is-selected { border-color: var(--yellow); color: var(--ink); }
+  .review-entry__select.is-selected { background: rgba(239, 200, 75, .12); }
+  .review-entry__select input { appearance: none; display: grid; width: 1.2rem; height: 1.2rem; flex: 0 0 auto; place-items: center; margin: 0; border: 1px solid var(--ink-soft); background: transparent; cursor: pointer; }
+  .review-entry__select input::after { content: ''; width: .5rem; height: .28rem; border: solid var(--navy-deep); border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0); transition: transform .15s ease; }
+  .review-entry__select input:checked { border-color: var(--yellow); background: var(--yellow); }
+  .review-entry__select input:checked::after { transform: rotate(-45deg) scale(1); }
+  .review-entry__aside { gap: .75rem; }
+  .review-entry__status--staged { color: var(--red); }
+  .review-entry__aside small { color: var(--ink-soft); font-size: .72rem; }
+  .review-contract { width: min(1180px, calc(100% - 3rem)); margin-inline: auto; padding-block: 3rem 5rem; border-top: 1px solid var(--line); }
+  .review-contract h2 { margin: .55rem 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.5rem, 5vw, 4.8rem); font-weight: 400; letter-spacing: -.08em; line-height: .9; }
+  .review-contract ol { max-width: 58ch; margin: 2rem 0 0; padding-left: 1.25rem; color: var(--ink-soft); line-height: 1.7; }
+  .review-contract li + li { margin-top: .65rem; }
+  .review-contract strong, .review-contract code { color: var(--ink); }
+  .review-contract code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82em; }
+  .review-contract__note { max-width: 58ch; margin: 2rem 0 0; color: var(--ink-soft); font-size: .82rem; line-height: 1.5; }
+  .review-blocked { min-height: 60vh; display: grid; place-content: center; padding: 2rem; text-align: center; }
+  .review-blocked h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 3rem; font-weight: 400; }
+  .review-blocked p { color: var(--ink-soft); }
+
+  @media (max-width: 760px) {
+    .review-entry { grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; }
+    .review-entry__aside { grid-column: 2; }
+    .review-entry.review-entry--transcript { grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem); }
+    .review-entry.review-entry--transcript .review-entry__aside { grid-column: auto; }
+  }
+
+  @media (max-width: 560px) {
+    .review-contract { width: min(100% - 2rem, 1180px); }
+    .review-entry { grid-template-columns: 1fr; }
+    .review-entry__aside { grid-column: auto; }
+    .review-entry.review-entry--transcript { grid-template-columns: 1fr; }
+  }
+
+  .review-queue[data-approved-desk] .review-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-top: 2rem;
+    background: var(--navy-deep);
+  }
+
+  .review-queue[data-approved-desk] .review-queue__list {
+    border-top: 1px solid var(--line);
+  }
+
+  .review-queue[data-approved-desk] .review-entry {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    padding-block: 1.4rem;
+  }
+
+  .review-queue[data-approved-desk] .review-entry__select {
+    width: 3rem;
+    aspect-ratio: 1;
+    min-height: 3rem;
+    padding: .75rem .8rem;
+    place-content: center;
+    border-color: rgba(245, 240, 221, .34);
+    background: rgba(245, 240, 221, .06);
+  }
+
+  .review-queue[data-approved-desk] .review-entry__content {
+    min-width: 0;
+  }
+
+  .review-queue[data-approved-desk] .review-entry__source {
+    margin-bottom: .8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .review-queue[data-approved-desk] .review-entry blockquote {
+    max-width: 48ch;
+    font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+    line-height: 1.08;
+  }
+
+  .review-queue[data-approved-desk] .review-entry__context {
+    display: -webkit-box;
+    max-width: 62ch;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .review-queue[data-approved-desk] .review-entry__aside {
+    grid-column: 2;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .45rem 1rem;
+    min-width: 0;
+    margin-top: .95rem;
+    padding-top: .8rem;
+    border-top: 1px solid rgba(245, 240, 221, .14);
+  }
+
+  .review-queue[data-approved-desk] .review-entry__aside small {
+    line-height: 1.4;
+  }
+
+  .review-queue[data-approved-desk] .review-entry.is-staged {
+    opacity: .62;
+  }
+
+  @media (max-width: 720px) {
+    .review-queue[data-approved-desk] .review-entry {
+      grid-template-columns: 1fr;
+      gap: .8rem;
+    }
+
+    .review-queue[data-approved-desk] .review-entry__select {
+      width: 3rem;
+    }
+
+    .review-queue[data-approved-desk] .review-entry__aside {
+      grid-column: 1;
+      padding-top: 0;
+      margin-top: .7rem;
+    }
+
+    .review-queue[data-approved-desk] .review-entry__context {
+      display: block;
+    }
   }
 </style>

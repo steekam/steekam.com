@@ -10,6 +10,7 @@
     "opensubtitles": "node --experimental-strip-types scripts/opensubtitles.ts",
     "lasso:transcripts": "node --experimental-strip-types scripts/lasso-transcript-harvest.ts",
     "lasso:quotes": "node scripts/lasso-harness.mjs sync",
+    "lasso:curate": "node scripts/lasso-apply-curation.mjs",
     "lasso:scenes": "node scripts/lasso-scene-finder.mjs",
     "lasso:apple-assets": "node scripts/lasso-apple-assets.mjs",
     "lasso:images": "node scripts/lasso-optimize-images.mjs",

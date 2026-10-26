@@ -1,7 +1,7 @@
 import { readdir, readFile, mkdir, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { extractCandidates, isTranscriptFile, parseEpisodeMetadata, rankCandidates } from './lasso-transcript-parser.mjs';
+import { extractAnecdoteCandidates, extractCandidates, isTranscriptFile, parseEpisodeMetadata, rankCandidates } from './lasso-transcript-parser.mjs';
 
 const root = process.cwd();
 const command = process.argv[2] || 'index';
@@ -88,7 +88,10 @@ async function buildIndex() {
     const relativePath = path.relative(root, file);
     const sourceName = path.basename(file);
     const raw = await readFile(file, 'utf8');
-    extractedCandidates.push(...extractCandidates(raw, sourceName, relativePath));
+    extractedCandidates.push(
+      ...extractCandidates(raw, sourceName, relativePath),
+      ...extractAnecdoteCandidates(raw, sourceName, relativePath),
+    );
   }
 
   const candidates = rankCandidates(extractedCandidates);
@@ -123,7 +126,13 @@ async function exportApproved() {
   const auditFile = path.resolve(root, getOption('--audit') || 'data/lasso-approved-audit.json');
   const review = JSON.parse(await readFile(inputFile, 'utf8'));
   const kept = (Array.isArray(review) ? review : review.candidates || [])
-    .filter((candidate) => candidate.status === 'keep');
+    .filter((candidate) => candidate.status === 'keep')
+    .sort((a, b) => (
+      (b.score || 0) - (a.score || 0)
+      || (a.rank || Number.MAX_SAFE_INTEGER) - (b.rank || Number.MAX_SAFE_INTEGER)
+      || a.text.localeCompare(b.text)
+      || a.id.localeCompare(b.id)
+    ));
   const approved = kept.map(toPublicQuote);
   const audit = kept.map(toAuditQuote);
 
