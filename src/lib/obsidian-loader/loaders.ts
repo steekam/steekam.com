@@ -100,7 +100,9 @@ export const ObsidianLoader: (opts: ObsidianLoaderOptions) => Loader = (
 
         const existingEntry = store.get(id);
 
-        const digest = generateDigest(`${contents}\n<!-- published-link-policy-v2 -->`);
+        const digest = generateDigest(
+          `${contents}\n<!-- published-link-policy-v2; pele-renderer-v2 -->`
+        );
 
         if (
           existingEntry &&

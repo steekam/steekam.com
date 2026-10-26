@@ -7,7 +7,8 @@ import icon from 'astro-icon';
 
 import alpinejs from '@astrojs/alpinejs';
 
-import mermaid from 'astro-mermaid';
+import { unified } from '@astrojs/markdown-remark';
+import { remarkPele } from './src/lib/remark-pele.mjs';
 
 import varlockAstroIntegration from '@varlock/astro-integration';
 
@@ -17,20 +18,15 @@ import { ENV } from 'varlock/env';
 export default defineConfig({
   site: ENV.SITE_URL,
   output: 'static',
+  markdown: {
+    processor: unified({ remarkPlugins: [remarkPele] }),
+  },
   vite: {
     plugins: [tailwindcss()]
   },
 
   integrations: [
     varlockAstroIntegration(),
-    mermaid({
-      autoTheme: true,
-      mermaidConfig: {
-        flowchart: {
-          useMaxWidth: false
-        }
-      }
-    }),
     icon(),
     alpinejs({ entrypoint: '/src/alpinejs-entrypoint' })
   ]

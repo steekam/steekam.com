@@ -1,7 +1,4 @@
-import {
-  createMarkdownProcessor,
-  type MarkdownHeading,
-} from "@astrojs/markdown-remark";
+import type { MarkdownHeading } from "@astrojs/markdown-remark";
 import type { AstroConfig } from "node_modules/astro/dist/types/public/config";
 import { pathToFileURL } from "node:url";
 
@@ -43,7 +40,14 @@ export interface DataEntry<
 }
 
 export const getRenderFunction = async (config: AstroConfig) => {
-  const processor = await createMarkdownProcessor(config.markdown);
+  const { markdown, image } = config;
+  const processor = await markdown.processor.createRenderer({
+    image,
+    syntaxHighlight: markdown.syntaxHighlight,
+    shikiConfig: markdown.shikiConfig,
+    gfm: markdown.gfm,
+    smartypants: markdown.smartypants,
+  });
   return async function renderToString(entry: DataEntry) {
     if (!entry.body) {
       return {

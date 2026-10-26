@@ -197,14 +197,48 @@
 }
 
 @layer components {
-    /* Keep Mermaid's intrinsic diagram size and scroll wide diagrams. */
-    pre.mermaid {
-        display: block !important;
+    .mermaid-diagram {
+        margin-block: 1.5rem;
         overflow-x: auto;
     }
 
-    pre.mermaid svg {
-        max-width: none !important;
+    .mermaid-diagram > .pele {
+        display: block;
+        height: auto;
+        margin-inline: auto;
+        max-width: 100%;
+        --pele-bg: var(--color-bg-normal);
+        --pele-fg: var(--color-text-normal);
+        --pele-muted: var(--color-text-muted);
+        --pele-line: var(--color-text-normal);
+        --pele-surface: var(--color-bg-alt);
+        --pele-surface-alt: var(--color-ui-normal);
+        --pele-border: var(--color-ui-hover);
+        --pele-accent: var(--color-action);
+        --pele-critical: var(--color-red-600);
+        --pele-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+            'Segoe UI', sans-serif;
+        --pele-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+        --pele-radius: 0;
+        --pele-series-1: var(--color-blue-600);
+        --pele-series-2: var(--color-orange-600);
+        --pele-series-3: var(--color-green-600);
+        --pele-series-4: var(--color-red-600);
+        --pele-series-5: var(--color-cyan-700);
+        --pele-series-6: var(--color-yellow-700);
+        --pele-series-7: var(--color-purple-600);
+        --pele-series-8: var(--color-magenta-600);
+    }
+
+    .dark .mermaid-diagram > .pele {
+        --pele-series-1: var(--color-blue-400);
+        --pele-series-2: var(--color-orange-300);
+        --pele-series-3: var(--color-green-400);
+        --pele-series-4: var(--color-red-400);
+        --pele-series-5: var(--color-cyan-300);
+        --pele-series-6: var(--color-yellow-200);
+        --pele-series-7: var(--color-purple-300);
+        --pele-series-8: var(--color-magenta-300);
     }
 
     /* Markdown already consumes inline-code backticks. */
