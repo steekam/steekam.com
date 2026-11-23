@@ -1,0 +1,522 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import { claimsFor, claimText, email, focuses, intro, jobs, mergedClaims, patriumGroups, services, roles, story, type Receipt, type Reveal } from '@/data/work';
+
+const isReveal = (part: unknown): part is Reveal => typeof part === 'object' && part !== null && 'more' in part;
+const isReceipt = (part: unknown): part is Receipt => typeof part === 'object' && part !== null && 'claim' in part;
+
+let revealCount = 0;
+const paragraphs = story.map((paragraph) => paragraph.map((part) => (isReveal(part) ? { ...part, id: `more-${++revealCount}` } : part)));
+const storyClaims = new Set(story.flat().filter(isReveal).flatMap((reveal) => reveal.more.filter(isReceipt).map((receipt) => receipt.claim)));
+
+
+const postTitles = new Map((await getCollection('posts')).map((post) => [post.id, post.data.title]));
+const missingPosts = story.flat().filter(isReveal).flatMap((reveal) => reveal.posts ?? []).filter((id) => !postTitles.has(id));
+if (missingPosts.length) throw new Error(`/work links to posts that do not exist: ${missingPosts.join(', ')}`);
+
+const groupedClaims = new Set([...patriumGroups.flatMap((group) => group.claims), ...mergedClaims]);
+const ungrouped = claimsFor('patrium').filter((claim) => !storyClaims.has(claim.id) && !groupedClaims.has(claim.id));
+if (ungrouped.length) throw new Error(`Patrium claims missing from /work: ${ungrouped.map((claim) => claim.id).join(', ')}`);
+
+const offlinePages = story.flat().filter(isReveal).flatMap((reveal) => reveal.posts ?? []).map((id) => `/${id}/`).join(',');
+
+const mailto = `mailto:${email}?subject=${encodeURIComponent('Hello from steekam.me/work')}`;
+---
+
+<Layout
+  title="Stephen (Kamau) Wanyee | Work"
+  description="Stephen (Kamau) Wanyee, product engineer in Nairobi. Six years building web, mobile, backend and applied AI software, often from customer discovery to production. Open to remote full-time, contract, part-time and advisory work."
+  pageKind="work"
+  image="https://steekam.me/og/work.png"
+  imageAlt="Stephen (Kamau) Wanyee, product engineer: full-stack, backend, React Native and applied AI"
+>
+  <div class="work max-w-3xl px-4 sm:px-6 pb-20 mx-auto" data-offline-pages={offlinePages}>
+    <div class="top">
+      <h1 class="sr-only" tabindex="-1" data-h1>Stephen (Kamau) Wanyee, product engineer</h1>
+      <button type="button" class="net" data-net-toggle>
+        <svg viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" /><rect x="4.3" y="5.5" width="3" height="6.5" /><rect x="8.6" y="3" width="3" height="9" /><rect x="12.9" y="0" width="3" height="12" /></svg>
+        <span data-net-label>Works offline: try it</span>
+      </button>
+    </div>
+    <div class="banner" aria-live="polite"><div><p data-banner></p></div></div>
+
+    <p class="hero" role="group" aria-label="Pick a focus">
+      I build {focuses.map((focus, i) => (
+        <>
+          <span role="button" tabindex="0" aria-pressed="false" data-focus={focus.slug} data-short={focus.short}>{focus.phrase}</span>{i < focuses.length - 2 ? ', ' : i === focuses.length - 2 ? ' and ' : '.'}
+        </>
+      ))}
+    </p>
+    <p class="hint"><span>Pick a phrase to open the work behind it.</span><span data-share aria-live="polite"></span></p>
+
+    <div class="rule">
+      <span><span class="avail">Open to remote work: full-time, contract, part-time or advisory.</span> Nairobi, Kenya · EAT · <a href="#contact">Get in touch</a> · <a href="/Stephen-Wanyee-CV.pdf" target="_blank" rel="noopener">CV (PDF)</a></span>
+      <span class="depth">Read <button type="button" data-depth="short" class="on" aria-pressed="true">short</button> / <button type="button" data-depth="long" aria-pressed="false">long</button></span>
+    </div>
+
+    <section class="story" aria-label="Story">
+      {paragraphs.map((paragraph) => (
+        <>
+          <p>
+            {paragraph.map((part) => (typeof part === 'string' ? part : (
+              <span role="button" tabindex="0" class="x" aria-expanded="false" aria-controls={part.id} data-tags={part.focus.join(' ')}>{part.text.replace(/\S+$/, '')}<span class="nw">{part.text.match(/\S+$/)![0]}<i class="mk" aria-hidden="true"></i></span></span>
+            )))}
+          </p>
+          {paragraph.filter((part) => typeof part !== 'string').map((part) => (
+            <div class="more" id={part.id} hidden>
+              {part.more.map((piece) => (typeof piece === 'string' ? piece : (
+                <span class="receipt" role="button" tabindex="0" data-label={piece.label} data-claim={claimText(piece.claim)}>{piece.text}<span class="sr-only"> (from my CV: {claimText(piece.claim)})</span></span>
+              )))}
+              {part.posts && (
+                <p class="posts">Written up: {part.posts.map((id, i) => (
+                  <>{i > 0 && ', '}<a href={`/${id}/`}>{postTitles.get(id)}</a></>
+                ))}</p>
+              )}
+              {part.tryOffline && <button type="button" class="try" data-try>Try it: take this page offline</button>}
+            </div>
+          ))}
+        </>
+      ))}
+    </section>
+
+    <section class="services" aria-labelledby="help">
+      <h2 id="help">How I can help</h2>
+      <p class="sub">Remote, as a full-time hire, on contract, part time, or as a fractional engineer and technical advisor for founders.</p>
+      <ul>
+        {services.map((service) => (
+          <li data-service={service.focus.join(' ')}><b>{service.title}</b> {service.text}</li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="two">
+      <section aria-labelledby="background">
+        <h2 id="background">Background</h2>
+        {jobs.map((job) => {
+          const claims = claimsFor(job.role);
+          return (
+            <details data-job={job.focus.join(' ')}>
+              <summary><span class="co">{job.name}</span><span class="yr">{job.years}</span><span class="ro">{roles[job.role].title}</span></summary>
+              {job.role === 'patrium' ? (
+                <>
+                  <p class="lead">What the story above leaves out:</p>
+                  <div class="groups">
+                    {patriumGroups.map((group) => ({ ...group, claims: group.claims.filter((id) => !storyClaims.has(id)) })).filter((group) => group.claims.length).map((group) => (
+                      <div data-group={group.focus.join(' ')}>
+                        <h3>{group.label} <span class="n">{group.claims.length} more, outside this focus</span></h3>
+                        <ul>{group.claims.map((id) => <li>{claimText(id)}</li>)}</ul>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <ul>{claims.map((claim) => <li>{claim.text}</li>)}</ul>
+              )}
+            </details>
+          );
+        })}
+        <p class="note">Earlier: HP Research Lab, Strathmore University. BSc Informatics and Computer Science, Strathmore.</p>
+      </section>
+
+      <section class="contact" aria-labelledby="contact">
+        <h2 id="contact">Contact</h2>
+        <p>Hiring, or building something and want a technical second opinion? Tell me about the team and the problem it needs solved. I reply from <a href={mailto}>{email}</a>.</p>
+        <div class="cta">
+          <a class="btn primary plain" href={mailto}>Email me</a>
+          <button type="button" class="btn" data-copy>Copy intro</button>
+        </div>
+        <div class="slip" data-slip inert><div><blockquote><small data-slip-label>Copied. Paste it into a message or an intro email.</small><span data-intro>{intro}</span></blockquote></div></div>
+        <p class="note">Prefer paper? <a href="/Stephen-Wanyee-CV.pdf" target="_blank" rel="noopener">The one-page CV</a> (PDF). Or <a href="https://linkedin.com/in/swanyee" rel="me noopener" target="_blank">LinkedIn</a> and <a href="https://github.com/steekam" rel="me noopener" target="_blank">GitHub</a>.</p>
+      </section>
+    </div>
+
+    <div class="tip" aria-hidden="true" hidden><b></b><span></span></div>
+    <div class="chip" data-chip hidden>
+      <button type="button" data-chip-next><i aria-hidden="true"></i><span data-chip-label></span> <span aria-hidden="true">↓</span></button>
+      <button type="button" data-chip-clear aria-label="Clear focus">×</button>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.work')!;
+  const reveals = [...root.querySelectorAll<HTMLElement>('.x')];
+  const phrases = [...root.querySelectorAll<HTMLElement>('[data-focus]')];
+  const share = root.querySelector<HTMLElement>('[data-share]')!;
+  const chip = root.querySelector<HTMLElement>('[data-chip]')!;
+
+  const setOpen = (button: HTMLElement, open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    root.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!.hidden = !open;
+  };
+  const onActivate = (element: HTMLElement, action: () => void) => {
+    element.addEventListener('click', action);
+    element.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      action();
+    });
+  };
+  reveals.forEach((reveal) => onActivate(reveal, () => {
+    const open = reveal.getAttribute('aria-expanded') !== 'true';
+    reveal.dataset.manual = String(open);
+    setOpen(reveal, open);
+  }));
+
+  const depthButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-depth]')];
+  let depth = 'short';
+  const syncOpen = () => reveals.forEach((x) => setOpen(x, depth === 'long' || x.classList.contains('hit') || x.dataset.manual === 'true'));
+  const setDepth = (next: string) => {
+    depth = next;
+    depthButtons.forEach((button) => {
+      button.classList.toggle('on', button.dataset.depth === depth);
+      button.setAttribute('aria-pressed', String(button.dataset.depth === depth));
+    });
+    if (depth === 'short') reveals.forEach((x) => delete x.dataset.manual);
+    syncOpen();
+  };
+  depthButtons.forEach((button) => button.addEventListener('click', () => setDepth(button.dataset.depth!)));
+
+  const applyFocus = (focus: string, reveal = false) => {
+    phrases.forEach((phrase) => phrase.setAttribute('aria-pressed', String(phrase.dataset.focus === focus)));
+    if (focus) root.dataset.focus = focus;
+    else delete root.dataset.focus;
+    reveals.forEach((x) => x.classList.toggle('hit', !!focus && x.dataset.tags!.split(' ').includes(focus)));
+    syncOpen();
+    chipIndex = -1;
+    const hits = root.querySelectorAll<HTMLElement>('.x.hit');
+    if (reveal && innerWidth >= 720 && hits[0] && hits[0].getBoundingClientRect().top > innerHeight * .6) jumpToHits();
+    root.querySelectorAll<HTMLElement>('[data-job]').forEach((job) => job.classList.toggle('dim', !!focus && !job.dataset.job!.split(' ').includes(focus)));
+    root.querySelectorAll<HTMLElement>('[data-service]').forEach((service) => service.classList.toggle('dim', !!focus && !service.dataset.service!.split(' ').includes(focus)));
+    root.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => group.classList.toggle('dim', !!focus && !group.dataset.group!.split(' ').includes(focus)));
+    const url = new URL(location.href);
+    if (focus) url.searchParams.set('focus', focus);
+    else url.searchParams.delete('focus');
+    history.replaceState(null, '', url);
+    const phrase = phrases.find((p) => p.dataset.focus === focus)?.textContent;
+    share.innerHTML = focus
+      ? `Showing ${phrase}. <button type="button" data-jump>Jump to the ${hits.length} matching parts</button> · <button type="button" data-copy-link>Copy link to this view</button>`
+      : '';
+    chip.hidden = !focus;
+    chipLabel(hits.length);
+  };
+  let chipIndex = -1;
+  const chipLabel = (count: number) => {
+    const name = phrases.find((p) => p.dataset.focus === root.dataset.focus)?.dataset.short;
+    root.querySelector('[data-chip-label]')!.textContent = chipIndex < 0 ? `${name} · ${count} parts` : `${name} · ${chipIndex + 1} of ${count}`;
+  };
+  const jumpToHits = () => root.querySelector('.x.hit')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelector('[data-chip-next]')!.addEventListener('click', () => {
+    const hits = [...root.querySelectorAll<HTMLElement>('.x.hit')];
+    chipIndex = (chipIndex + 1) % hits.length;
+    hits[chipIndex].scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    chipLabel(hits.length);
+  });
+  root.querySelector('[data-chip-clear]')!.addEventListener('click', () => {
+    const picked = phrases.find((p) => p.getAttribute('aria-pressed') === 'true');
+    applyFocus('');
+    picked?.focus({ preventScroll: true });
+  });
+  share.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('[data-jump]')) jumpToHits();
+    const copyLink = target.closest<HTMLButtonElement>('[data-copy-link]');
+    if (copyLink) navigator.clipboard.writeText(location.href).then(
+      () => { copyLink.textContent = 'Link copied'; },
+      () => { copyLink.textContent = location.href; },
+    );
+  });
+  phrases.forEach((phrase) => {
+    onActivate(phrase, () => applyFocus(phrase.getAttribute('aria-pressed') === 'true' ? '' : phrase.dataset.focus!, true));
+  });
+  const initial = new URLSearchParams(location.search).get('focus');
+  if (initial && phrases.some((phrase) => phrase.dataset.focus === initial)) applyFocus(initial);
+
+  const tip = root.querySelector<HTMLElement>('.tip')!;
+  const showTip = (receipt: HTMLElement) => {
+    tip.querySelector('b')!.textContent = `From my CV · ${receipt.dataset.label}`;
+    tip.querySelector('span')!.textContent = receipt.dataset.claim!;
+    tip.hidden = false;
+    const anchor = receipt.getBoundingClientRect();
+    const box = root.getBoundingClientRect();
+    const width = tip.offsetWidth;
+    const left = Math.min(Math.max(anchor.left - box.left, 0), box.width - width);
+    const above = !matchMedia('(pointer: coarse)').matches && anchor.top - tip.offsetHeight - 10 > 0;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${(above ? anchor.top - tip.offsetHeight - 10 : anchor.bottom + 10) - box.top}px`;
+  };
+  const hideTip = () => { tip.hidden = true; };
+  addEventListener('keydown', (event) => { if (event.key === 'Escape') hideTip(); });
+  addEventListener('pointerdown', (event) => { if (!(event.target as Element).closest('.receipt')) hideTip(); });
+  root.querySelectorAll<HTMLElement>('.receipt').forEach((receipt) => {
+    receipt.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') showTip(receipt); });
+    receipt.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hideTip(); });
+    receipt.addEventListener('focus', () => showTip(receipt));
+    receipt.addEventListener('blur', hideTip);
+    onActivate(receipt, () => showTip(receipt));
+  });
+
+  const netToggle = root.querySelector<HTMLButtonElement>('[data-net-toggle]')!;
+  const banner = root.querySelector<HTMLElement>('[data-banner]')!;
+  const setNet = (offline: boolean, simulated: boolean) => {
+    root.dataset.net = offline ? 'off' : 'on';
+    root.querySelector('[data-net-label]')!.textContent = !offline ? 'Works offline: try it' : simulated ? 'End demo' : 'Offline';
+    banner.textContent = simulated
+      ? 'This is how the page looks without a connection. Your browser kept a copy on your first visit, so the story, the linked posts and the PDF still open. Try it for real: turn off Wi-Fi and reload. Other pages on the site need a connection.'
+      : "You're offline. Your browser kept a copy of this page on your first visit, so the story, the linked posts and the PDF still open. Other pages on the site need a connection.";
+  };
+  netToggle.addEventListener('click', () => {
+    if (!navigator.onLine) return;
+    setNet(root.dataset.net !== 'off', true);
+    if (root.dataset.net !== 'off') root.querySelector<HTMLElement>('[data-h1]')!.focus({ preventScroll: true });
+  });
+  root.querySelector('[data-try]')!.addEventListener('click', () => {
+    setNet(true, true);
+    netToggle.focus({ preventScroll: true });
+    root.querySelector('.top')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  addEventListener('offline', () => setNet(true, false));
+  addEventListener('online', () => setNet(false, false));
+  if (!navigator.onLine) setNet(true, false);
+
+  const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const slip = root.querySelector<HTMLElement>('[data-slip]')!;
+  copy.addEventListener('click', async () => {
+    slip.inert = false;
+    slip.classList.add('open');
+    try {
+      await navigator.clipboard.writeText(root.querySelector('[data-intro]')!.textContent!);
+      copy.textContent = 'Copied';
+    } catch {
+      root.querySelector('[data-slip-label]')!.textContent = "Your browser blocked copying. Select the text below and copy it yourself.";
+    }
+  });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(`/work-sw.js?pages=${encodeURIComponent(root.dataset.offlinePages!)}`, { scope: '/' });
+</script>
+
+<style>
+  .work {
+    --accent: var(--color-text-muted);
+    --on-accent: var(--color-bg-normal);
+    --highlight: color-mix(in srgb, var(--color-text-muted) 20%, transparent);
+    --off-surface: #E2D9E9;
+    --off-text: #261C39;
+    --off-accent: #5E409D;
+    --line: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    position: relative;
+    font-family: var(--sans);
+  }
+  .work { --c-full-stack: #66800B; --c-backend: #205EA6; --c-mobile: #BC5215; --c-ai: #A02F6F; }
+  :global(.dark) .work { --c-full-stack: #879A39; --c-backend: #4385BE; --c-mobile: #DA702C; --c-ai: #CE5D97; }
+  .work[data-focus="full-stack"], [data-focus="full-stack"] { --accent: var(--c-full-stack); }
+  .work[data-focus="backend"], [data-focus="backend"] { --accent: var(--c-backend); }
+  .work[data-focus="mobile"], [data-focus="mobile"] { --accent: var(--c-mobile); }
+  .work[data-focus="ai"], [data-focus="ai"] { --accent: var(--c-ai); }
+  .work[data-focus] { --highlight: color-mix(in srgb, var(--accent) 20%, transparent); }
+  :global(.dark) .work[data-focus] { --highlight: color-mix(in srgb, var(--accent) 34%, transparent); }
+  .hint :global([data-jump]), .hint :global([data-copy-link]) { cursor: pointer; padding: 12px 0; margin: -12px 0; color: var(--color-text-normal); text-decoration: underline; text-underline-offset: 3px; }
+  .hint :global([data-jump]:focus-visible), .hint :global([data-copy-link]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  :global(.dark) .work {
+    --off-surface: #261C39;
+    --off-text: #E2D9E9;
+    --off-accent: #8B7EC8;
+  }
+  .work { --accent-text: color-mix(in oklab, var(--accent) 78%, black); }
+  :global(.dark) .work { --accent-text: color-mix(in oklab, var(--accent) 78%, white); }
+  .work[data-net="off"], .work[data-net="off"] [data-focus] {
+    --accent: var(--off-accent);
+    --highlight: color-mix(in srgb, var(--off-accent) 24%, transparent);
+  }
+  .work ::selection { background: var(--highlight); color: var(--color-text-normal); }
+  .work :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rule a { color: var(--color-text-normal); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .rule a:hover { text-decoration-color: currentColor; }
+  .net, .depth button { position: relative; }
+  .net::before, .depth button::before, .rule a::before { content: ""; position: absolute; inset: -14px -8px; }
+  .depth button[data-depth="long"]::before { inset: -14px -10px -14px -6px; }
+  .rule a { position: relative; }
+  .net {
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer;
+    font-size: 13px; color: var(--color-text-muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 10px;
+  }
+  .net svg { width: 15px; height: 11px; }
+  .net rect { fill: var(--accent); transition: fill .4s, stroke .4s; }
+  .work[data-net="off"] .net { color: var(--off-accent); border-color: var(--off-accent); }
+  .work[data-net="off"] .net rect { fill: none; stroke: var(--off-accent); stroke-dasharray: 2 1.5; }
+
+  .banner { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+  .banner > div { overflow: hidden; }
+  .banner p { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--off-surface); color: var(--off-text); font-size: 14.5px; }
+  .work[data-net="off"] .banner { grid-template-rows: 1fr; }
+
+  .hero {
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 2.9rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.03em;
+    color: var(--color-text-normal); margin: 2.5rem 0 1.1rem; text-wrap: balance;
+  }
+  .hero [role="button"] {
+    cursor: pointer; border-radius: 2px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat; background-size: 0% 100%, 100% 3px; background-position: 0 0, 0 96%;
+    transition: background-size .6s var(--ease), color .3s;
+  }
+  .hero [role="button"]:hover { background-size: 0% 100%, 100% 6px; }
+  .hero [role="button"][aria-pressed="true"] { background-size: 100% 100%, 100% 3px; color: var(--on-accent); }
+  .work[data-focus] .hero { color: var(--color-text-muted); }
+  .work[data-focus] .hero [role="button"]:not([aria-pressed="true"]) {
+    background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--line), var(--line));
+  }
+
+  .hint { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--color-text-muted); }
+  .hint :global(code) { font-family: var(--mono); font-size: 12.5px; color: var(--accent-text); }
+
+  .rule {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--color-ui-normal); margin-top: 1.75rem; padding-top: .75rem;
+    font-size: 14px; color: var(--color-text-muted);
+  }
+  .avail { color: var(--color-text-normal); }
+  .depth button { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  .depth button.on { color: var(--color-text-normal); text-decoration-color: currentColor; }
+
+  .story { margin-top: 2.5rem; font-size: 1.25rem; line-height: 1.6; color: var(--color-text-normal); max-width: 38em; }
+  .story > p:not(:first-child) { margin-top: 1.1rem; }
+  .x {
+    cursor: pointer; text-align: left; color: inherit;
+    background-image: linear-gradient(var(--line), var(--line));
+    background-size: 100% 1.5px; background-repeat: no-repeat; background-position: 0 94%;
+    transition: background-size .5s var(--ease), color .3s;
+  }
+  .x .mk, summary::before {
+    content: ""; display: inline-block; width: .5em; height: .5em; flex: none;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+    transition: background-size .35s var(--ease), transform .35s var(--ease);
+  }
+  .x .mk { margin: 0 2px 0 6px; vertical-align: .12em; width: .6em; height: .6em; color: var(--accent); }
+  .x:hover, .x:focus-visible { background-image: linear-gradient(var(--highlight), var(--highlight)); background-size: 100% 100%; border-radius: 2px; }
+  .x[aria-expanded="true"] .mk, details[open] > summary::before {
+    background-size: 100% 1.5px, 1.5px 0; transform: rotate(180deg);
+  }
+  .x.hit { background-image: linear-gradient(var(--highlight), var(--highlight)); background-size: 100% 45%; }
+
+
+  .more {
+    margin: .5rem 0 0; padding: 2px 0 2px 16px; border-left: 1px solid var(--accent);
+    font-size: 1rem; line-height: 1.6; color: color-mix(in oklab, var(--color-text-normal) 82%, var(--color-bg-normal));
+    animation: reveal .45s var(--ease);
+  }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-4px); clip-path: inset(0 0 100% 0); }
+    to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+  }
+  .receipt:focus-visible { outline-offset: 2px; }
+  .receipt { color: var(--color-text-normal); text-decoration: underline dotted; text-decoration-color: var(--color-text-muted); text-underline-offset: 4px; cursor: help; }
+  .posts { margin-top: .4rem; font-size: 14px; }
+  .posts a { color: var(--color-text-normal); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .work:not([data-net="off"]) .net { display: none; }
+  .try { display: block; padding: 12px 0; margin-top: .1rem; font-size: 13.5px; font-weight: 500; color: var(--off-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  .tip {
+    position: absolute; z-index: 10; width: min(280px, 100%); padding: 10px 12px; pointer-events: none;
+    background: var(--color-text-normal); color: var(--color-bg-normal); border-radius: 10px;
+    box-shadow: 0 10px 30px rgb(16 15 15 / .25); font-size: 13.5px; line-height: 1.45;
+  }
+  .tip b { display: block; margin-bottom: 2px; font-size: 12.5px; font-weight: 600; color: color-mix(in oklab, var(--accent) 50%, var(--color-bg-normal)); }
+
+  .services { margin-top: 4.5rem; padding-top: 2rem; border-top: 1px solid var(--color-ui-normal); }
+  .services h2 { margin-bottom: .25rem; }
+  .services .sub { font-size: 14px; color: var(--color-text-muted); }
+  .services ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; margin-top: 1.25rem; }
+  .services li { font-size: 15.5px; line-height: 1.55; color: color-mix(in oklab, var(--color-text-normal) 82%, var(--color-bg-normal)); transition: color .3s; }
+  .services b { display: block; margin-bottom: .2rem; font-size: 1rem; font-weight: 600; color: var(--color-text-normal); transition: color .3s; }
+  .work[data-focus] .services li:not(.dim) b { color: var(--accent-text); }
+  .services li.dim, .services li.dim b { color: var(--color-text-muted); }
+  @media (min-width: 720px) {
+    .services ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .services li:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 38em; }
+  }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--color-ui-normal); }
+  @media (min-width: 720px) {
+    .two { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3rem; }
+    .contact { position: sticky; top: 1.5rem; align-self: start; }
+  }
+  h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: var(--color-text-normal); margin-bottom: 1rem; }
+  details { border-top: 1px solid var(--color-ui-normal); }
+  details:last-of-type { border-bottom: 1px solid var(--color-ui-normal); }
+  summary {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 10px;
+    cursor: pointer; padding: .7rem 0; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { color: var(--color-text-muted); align-self: center; }
+  summary:hover::before { color: var(--accent); }
+  .co { font-weight: 600; color: var(--color-text-normal); transition: color .3s; }
+  .yr { font-size: 13.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ro { grid-column: 2 / -1; font-size: 14px; color: var(--color-text-muted); }
+  details.dim .co { color: var(--color-text-muted); font-weight: 500; }
+  .groups { display: flex; flex-direction: column; }
+  [data-group] { margin-top: .9rem; }
+  [data-group] ul { margin-bottom: .2rem; }
+  .work[data-focus] [data-group]:not(.dim) { order: -1; }
+  [data-group] .n { display: none; font-weight: 400; color: var(--color-text-muted); }
+  [data-group].dim .n { display: inline; }
+  [data-group].dim ul { display: none; }
+  [data-group].dim { margin-top: .35rem; }
+  h3 { font-size: 14px; font-weight: 600; color: var(--color-text-normal); transition: color .3s; }
+  .work[data-focus] [data-group]:not(.dim) h3 { color: var(--accent-text); }
+  .work[data-focus] details:not(.dim) > summary::before { color: var(--accent); }
+  [data-group].dim h3 { color: var(--color-text-muted); font-weight: 500; }
+  details .lead { font-size: 14px; color: var(--color-text-muted); }
+  details ul { margin: .3rem 0 1.1rem; padding-left: 1.1rem; list-style: disc; font-size: 14.5px; line-height: 1.5; color: color-mix(in oklab, var(--color-text-normal) 82%, var(--color-bg-normal)); }
+  details li + li { margin-top: .45rem; }
+  details li::marker { color: var(--line); }
+  .note { margin-top: .75rem; font-size: 14px; color: var(--color-text-muted); }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: .9rem; }
+  .work .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; transition: none; }
+  .btn { cursor: pointer; font-size: 14.5px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); color: var(--color-text-normal); }
+  .btn.primary { background: var(--color-text-normal); border-color: var(--color-text-normal); color: var(--color-bg-normal); font-weight: 600; }
+  .slip { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
+  .slip > div { overflow: hidden; padding: 2px; }
+  .slip.open { grid-template-rows: 1fr; }
+  .slip blockquote {
+    margin-top: .9rem; padding: 14px 16px; border-radius: 8px;
+    background: var(--color-bg-alt); border: 1px solid var(--color-ui-normal); border-top: 2px solid var(--accent);
+    font-size: 14.5px; line-height: 1.55; color: var(--color-text-normal);
+  }
+  .slip small { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
+
+  .chip {
+    position: fixed; z-index: 20; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex; align-items: center; border-radius: 999px; white-space: nowrap;
+    background: var(--color-text-normal); color: var(--color-bg-normal); box-shadow: 0 8px 24px rgb(16 15 15 / .25);
+    font-size: 14.5px; font-weight: 500; animation: reveal .35s var(--ease);
+  }
+  .chip[hidden] { display: none; }
+  .chip button { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .chip [data-chip-next] { padding: 0 6px 0 16px; }
+  .chip [data-chip-clear] { min-width: 44px; justify-content: center; padding: 0 14px 0 8px; font-size: 18px; opacity: .7; }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  @media (min-width: 720px) { .chip { display: none; } }
+  @media (max-width: 719px) {
+    .contact { order: -1; }
+  }
+  .nw { white-space: nowrap; }
+  @media (max-width: 639px) {
+    .story { font-size: 1.125rem; }
+    .hero { font-size: 1.75rem; margin-top: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work *, .work { animation: none !important; transition: none !important; }
+  }
+</style>

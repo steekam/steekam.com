@@ -19,6 +19,15 @@ export const getStaticPaths = (async () => {
       },
     },
     {
+      params: { slug: 'work' },
+      props: {
+        title: 'I build full-stack products, backends that keep data consistent, React Native apps that work offline and AI features people review.',
+        excerpt: 'Product engineer in Nairobi. Open to remote full-time, contract and advisory work.',
+        label: 'WORK',
+        author: 'Stephen (Kamau) Wanyee',
+      },
+    },
+    {
       params: { slug: 'ted-lasso-wisdom' },
       props: {
         title: 'Find the line for this moment.',
@@ -71,7 +80,9 @@ async function loadAssets() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, excerpt, topic, published, theme } = props as {
+  const { title, excerpt, topic, published, theme, label = 'FIELD NOTES', author = 'Kamau Wanyee' } = props as {
+    label?: string;
+    author?: string;
     title: string;
     excerpt?: string;
     topic?: string;
@@ -238,7 +249,7 @@ export const GET: APIRoute = async ({ props }) => {
                       color: muted,
                       fontWeight: 600,
                     },
-                    children: "FIELD NOTES",
+                    children: label,
                   },
                 },
               ],
@@ -321,7 +332,7 @@ export const GET: APIRoute = async ({ props }) => {
                       {
                         type: "div",
                         props: {
-                          children: "Kamau Wanyee",
+                          children: author,
                         },
                       },
                     ],

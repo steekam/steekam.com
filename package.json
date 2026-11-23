@@ -22,7 +22,8 @@
     "lasso:harness": "node scripts/lasso-harness.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "npm run build && wrangler pages deploy"
+    "deploy": "npm run build && wrangler pages deploy",
+    "cv:sync": "python3 scripts/sync-cv.py"
   },
   "dependencies": {
     "@alpinejs/persist": "^3.15.12",

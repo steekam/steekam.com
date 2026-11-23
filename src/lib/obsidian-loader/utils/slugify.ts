@@ -2,7 +2,8 @@ import { slug as githubSlug } from 'github-slugger';
 import path from 'node:path';
 
 export function slugify(str: string) {
-  const withoutFileExt = str.replace(new RegExp(path.extname(str) + '$'), '');
+  const ext = path.extname(str);
+  const withoutFileExt = ext ? str.slice(0, -ext.length) : str;
   const rawSlugSegments = withoutFileExt.split(path.sep);
 
   const slug = rawSlugSegments

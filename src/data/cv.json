@@ -1,0 +1,228 @@
+{
+  "roles": {
+    "patrium": {
+      "title": "Software Engineer",
+      "company": "Patrium Health | Nairobi, Kenya",
+      "dates": "Oct 2023 - Present"
+    },
+    "kinetic": {
+      "title": "Product Developer",
+      "company": "Kinetic Education | Nairobi, Kenya",
+      "dates": "Sep 2022 - Oct 2023"
+    },
+    "identigate": {
+      "title": "Software Engineer",
+      "company": "Identigate Integrated Solutions | Nairobi, Kenya",
+      "dates": "Jun 2021 - Sep 2022"
+    },
+    "slashdot": {
+      "title": "Software Developer and Consultant",
+      "company": "Slash Dot Labs Limited | Nairobi, Kenya",
+      "dates": "Jan 2020 - Jul 2020"
+    },
+    "hp": {
+      "title": "Project Intern",
+      "company": "HP Research Lab, Strathmore University | Nairobi, Kenya",
+      "dates": "Mar 2019 - Dec 2019"
+    }
+  },
+  "claims": {
+    "pat-mobile-fullstack": {
+      "role": "patrium",
+      "text": "Own the React Native mobile codebase, taking features from customer discovery through prototype, validation and tests, and ship full-stack work with the team across the Vue dashboard, extension and backend."
+    },
+    "pat-expo-release": {
+      "role": "patrium",
+      "text": "Owned the Expo mobile release lifecycle: build pipelines, triage so Android and iOS builds both work, Expo and React Native upgrades, and over-the-air updates."
+    },
+    "pat-durable-queue": {
+      "role": "patrium",
+      "text": "Designed an offline work queue that resumes after connectivity loss, restarts and process death, with per-step checkpoints and error-classified retries with backoff and jitter."
+    },
+    "pat-offline-persistence": {
+      "role": "patrium",
+      "text": "Kept React Query in a live app and added a bounded MMKV cache with partitions and size-based eviction, so visit data loads offline without a state-library migration."
+    },
+    "pat-ai-pipeline": {
+      "role": "patrium",
+      "text": "Wrote FastAPI NLP and LLM pipelines that turn recordings and referral documents into structured data through validation, provider failure handling, and human review."
+    },
+    "pat-ai-review-loop": {
+      "role": "patrium",
+      "text": "Shipped review, correction, and regeneration for AI-generated documentation, keeping context intact and a person in control of the final record."
+    },
+    "pat-ehr": {
+      "role": "patrium",
+      "text": "Built health record (EMR) submission that retains local work until confirmed and prevents duplicate records, and worked on sync that keeps agency schedules in step."
+    },
+    "pat-recording-recovery": {
+      "role": "patrium",
+      "text": "Traced lost audio with telemetry across UI, native lifecycle, memory, and uploads; the patches it guided stopped customer reports, and a later rebuild added durable segments."
+    },
+    "pat-media-repair": {
+      "role": "patrium",
+      "text": "Built server-side repair for interrupted M4A recordings, rebuilding missing moov metadata from a healthy sibling segment and validating each file before merging, so audio from killed sessions survives."
+    },
+    "pat-native-audio": {
+      "role": "patrium",
+      "text": "Forked the LiveKit React Native client and added Kotlin and Swift audio sinks, so one microphone capture fed both a live stream and a local recording."
+    },
+    "pat-cold-boot": {
+      "role": "patrium",
+      "text": "Cut mobile cold boot from about 30 seconds to under two seconds by profiling startup and changing how the app loads."
+    },
+    "pat-memory": {
+      "role": "patrium",
+      "text": "Reduced memory use on heavy components by about 20 percent through memoization and component-level optimization."
+    },
+    "pat-telemetry": {
+      "role": "patrium",
+      "text": "Added correlation IDs, trace attribution, upload timing and outcome events across mobile, extension and API workflows, precise enough to trace production failures and fix them the same day."
+    },
+    "pat-e2e-tests": {
+      "role": "patrium",
+      "text": "Added Playwright readiness tests for the browser extension and fixture-scoped Maestro end-to-end flows for the mobile app."
+    },
+    "pat-aws-ops": {
+      "role": "patrium",
+      "text": "Triaged EC2 server issues and hardened network and IAM policies as usage grew, set up SES email, tuned GitLab runners for faster mobile builds, and autoscaled runners on Railway."
+    },
+    "pat-graphql-batching": {
+      "role": "patrium",
+      "text": "Designed request-scoped GraphQL batching that deduplicates related reads, routes by source, and isolates source failures."
+    },
+    "pat-directus": {
+      "role": "patrium",
+      "text": "Built Directus extensions, including a custom Tiptap editor, for workflows the generic CMS interfaces could not express."
+    },
+    "pat-support-rag": {
+      "role": "patrium",
+      "text": "Designed and deployed a Chatwoot support assistant on an AWS Bedrock knowledge base of guides, tutorials and FAQs synced from the CMS."
+    },
+    "pat-llm-orchestration": {
+      "role": "patrium",
+      "text": "Rebuilt LLM visit processing on Temporal to spread load across providers within rate and token limits, with failover and per-agency fairness, cutting provider errors from about 30% of requests."
+    },
+    "pat-node-services": {
+      "role": "patrium",
+      "text": "Shipped NestJS GraphQL services, including direct LLM calls, behind the mobile app, dashboard and extension, and with code generation helped cut their migration from serverless Node.js from months toward weeks."
+    },
+    "pat-eval-loop": {
+      "role": "patrium",
+      "text": "Added an evaluation loop to the LLM documentation pipeline that compares prompt and model changes on quality and cost per visit and turns flagged production outputs into new test cases."
+    },
+    "pat-llm-reliability": {
+      "role": "patrium",
+      "text": "Hardened production LLM calls and clinician-correction retrieval with structured results, LiteLLM request metadata, retries for truncated output, bounded embedding failures and retrieval telemetry on Weaviate."
+    },
+    "pat-coding-agents": {
+      "role": "patrium",
+      "text": "Made coding agents a daily driver, verified through lint, targeted tests, device access, and production telemetry, with design and review kept human-owned."
+    },
+    "pat-release-flags": {
+      "role": "patrium",
+      "text": "Ship mobile, web and extension features from main behind flags, rolling risky ones out to one customer before all, with rollbacks ready."
+    },
+    "pat-dense-documents": {
+      "role": "patrium",
+      "text": "Kept long clinical documents fast on phones and browsers by shaping JSON payloads on the server, lazy-loading sections, and jumping straight to fields with validation errors."
+    },
+    "pat-agency-config": {
+      "role": "patrium",
+      "text": "Scoped medication reconciliation enforcement to a per-agency setting across mobile and web, so a faulty early rollout was switched off in production, patched and re-enabled."
+    },
+    "pat-react-tools": {
+      "role": "patrium",
+      "text": "Built internal tools in React with Vite and React Router alongside the Vue.js agency dashboard."
+    },
+    "pat-extension-fast": {
+      "role": "patrium",
+      "text": "Built a Chrome extension side panel in two weeks on the dashboard's shared modules, instead of an estimated three-month EMR integration; physician users then grew from 5 to about 100."
+    },
+    "kin-launch": {
+      "role": "kinetic",
+      "text": "Led a 3-person team that took an incomplete Django and React ed-tech prototype to launch within a 2-month window, using shared abstractions, code conventions, and faster CI."
+    },
+    "kin-cohorts": {
+      "role": "kinetic",
+      "text": "Delivered learning modules, quizzes, gamification, and a facilitator progress view; two student cohorts completed their programs on the platform."
+    },
+    "kin-advisor": {
+      "role": "kinetic",
+      "text": "Advised other agency projects on frontend performance and maintainability, modernizing legacy codebases without slowing delivery."
+    },
+    "kin-cadence": {
+      "role": "kinetic",
+      "text": "Introduced two-week cycles that each ended in something to demo, test, and iterate on, replacing stretches of about three weeks with no visible result."
+    },
+    "kin-sessions": {
+      "role": "kinetic",
+      "text": "Fixed Safari and Chrome session failures caused by cross-domain third-party cookie behavior."
+    },
+    "kin-replay": {
+      "role": "kinetic",
+      "text": "Watched students use the platform at in-person workshops and in PostHog session replays, then fixed bugs and improved assessment validation and guidance."
+    },
+    "ide-assetfix-mvp": {
+      "role": "identigate",
+      "text": "Built every module of AssetFix, an asset management SaaS, as a full-stack MVP in Laravel, Vue, Inertia.js and Tailwind CSS with APIs and queues; its sales demos helped close clients."
+    },
+    "ide-barcodes": {
+      "role": "identigate",
+      "text": "Added barcode tagging: the system printed codes, staff scanned them, and each scan linked a code to an asset to track its location and movement."
+    },
+    "ide-tdd": {
+      "role": "identigate",
+      "text": "Worked test-first with Pest unit and integration tests, and set up GitHub CI/CD pipelines that ran every test on each change and shipped releases."
+    },
+    "sla-payments": {
+      "role": "slashdot",
+      "text": "Integrated client applications with the iPay payment platform and built a payment-enabled WordPress plugin, taking features from requirements through deployment."
+    },
+    "sla-maintenance": {
+      "role": "slashdot",
+      "text": "Maintained production web applications for client projects, building backend logic and data integrations and diagnosing faults in existing WordPress plugins."
+    },
+    "sla-ci": {
+      "role": "slashdot",
+      "text": "Introduced continuous integration and documented the team's internal development processes."
+    },
+    "hp-apis": {
+      "role": "hp",
+      "text": "Built CRUD APIs and data-dense screens for a school management system's admissions, fees and billing, exams and attendance modules in PHP, and helped deploy to hardened AWS EC2 servers."
+    },
+    "hp-client": {
+      "role": "hp",
+      "text": "Joined client requirements calls, team design sessions and client presentations while building modules for a school management system on an internship client project."
+    },
+    "pat-mobile-agents": {
+      "role": "patrium",
+      "text": "Own the React Native app from customer discovery to release, and ship full-stack work with the team, using coding agents daily while keeping design and review decisions."
+    },
+    "pat-ai-records": {
+      "role": "patrium",
+      "text": "Wrote FastAPI LLM pipelines that turn recordings and documents into structured records a person reviews and corrects, plus an evaluation loop comparing prompt and model changes on quality and cost."
+    },
+    "pat-offline-sync": {
+      "role": "patrium",
+      "text": "Designed an offline queue that resumes after lost connectivity and restarts, and shipped EMR submission that keeps work on the device until confirmed, without duplicate records."
+    }
+  },
+  "general": {
+    "title": "Full-Stack Product Engineer",
+    "summary": "Full-stack product engineer with 6 years building web, mobile, backend, and AI products in TypeScript, React, React Native, Vue, Node.js, and Python. Handles the work that breaks when requests fail, connections drop, or a model is wrong: durable workflows, LLM pipelines, integrations, and production diagnosis.",
+    "claims": [
+      "pat-mobile-fullstack",
+      "pat-ai-pipeline",
+      "pat-llm-orchestration",
+      "pat-durable-queue",
+      "pat-cold-boot",
+      "kin-launch",
+      "kin-cadence",
+      "ide-assetfix-mvp",
+      "ide-tdd",
+      "sla-payments",
+      "sla-ci"
+    ]
+  }
+}

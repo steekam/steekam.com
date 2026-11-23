@@ -101,7 +101,7 @@ for (const file of htmlFiles) {
     assert.ok(ogImage?.startsWith(`${site}/og/`) && new URL(ogImage).searchParams.has('v'), `${file}: unversioned article OG image`);
     assert.equal(article?.author?.['@id'], `${site}/#person`, `${file}: article author does not use canonical Person`);
     assert.equal(article?.isPartOf?.['@id'], `${site}/#website`, `${file}: article missing WebSite relation`);
-    assert.equal(article?.headline, html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1], `${file}: JSON-LD headline does not match the visible H1`);
+    assert.equal(article?.headline, html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), `${file}: JSON-LD headline does not match the visible H1`);
     assert.ok(isValidDate(article?.datePublished), `${file}: invalid JSON-LD publication date`);
     if (article?.dateModified) assert.ok(isValidDate(article.dateModified), `${file}: invalid JSON-LD modified date`);
     articleCanonicals.add(canonical);

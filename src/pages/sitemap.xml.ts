@@ -16,6 +16,7 @@ export const GET: APIRoute = async () => {
     { loc: absoluteUrl('/', true), lastmod: latestPostDate },
     { loc: absoluteUrl('/topics', true), lastmod: latestPostDate },
     { loc: absoluteUrl('/projects', true), lastmod: latestPostDate },
+    { loc: absoluteUrl('/work', true), lastmod: new Date('2026-11-21T00:00:00+03:00') },
     { loc: absoluteUrl('/projects/horsin-around-with-art', true), lastmod: new Date('2026-09-19T05:07:43+03:00') },
     { loc: absoluteUrl('/projects/the-lasso-way', true), lastmod: new Date('2026-09-21T00:00:00+03:00') },
     ...topics.map((topic) => {
