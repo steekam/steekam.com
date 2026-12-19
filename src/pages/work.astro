@@ -1,7 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '@/layouts/Layout.astro';
-import { chapters, claimsFor, claimText, email, focuses, headline, intro, jobs, mergedClaims, patriumGroups, roles, services, stack, story, type Receipt, type Reveal } from '@/data/work';
+import assetfix from '@/assets/work/assetfix.jpg';
+import kwetupride from '@/assets/work/kwetupride.jpg';
+import patrium from '@/assets/work/patrium.jpg';
+import sauti from '@/assets/work/sauti.jpg';
+import { chapters, claimsFor, claimText, email, focuses, headline, intro, jobs, mergedClaims, patriumGroups, projects, roles, services, stack, story, type Receipt, type Reveal } from '@/data/work';
 
+const shots = { patrium, assetfix, kwetupride, sauti };
 const grouped = new Set([...patriumGroups.flatMap((group) => group.claims), ...mergedClaims]);
 const ungrouped = claimsFor('patrium').filter((id) => !grouped.has(id));
 if (ungrouped.length) throw new Error(`Patrium claims missing from /work: ${ungrouped.join(', ')}`);
@@ -82,6 +88,22 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
         </div>
       ))}
       <p class="nudge">Is one of these your problem? <a href="#contact">Tell me about it</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="selected">
+      <h2 id="selected">Selected work</h2>
+      <ul class="works">
+        {projects.map((project) => (
+          <li>
+            <a href={project.url} target="_blank" rel="noopener">
+              <span class="shot"><Image src={shots[project.shot]} alt="" widths={[240, 360, 480]} sizes="(min-width: 720px) 180px, 45vw" /></span>
+              <b>{project.name}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" /></svg></b>
+              <span class="tags">{project.tags.map((tag) => <span>{tag}</span>)}</span>
+              <span class="what">{project.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="block" aria-labelledby="background">
@@ -447,6 +469,18 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
   .thread :global(circle.lit) { scale: 1; }
   .thread .head { scale: 1; stroke: color-mix(in srgb, var(--accent) 30%, transparent); stroke-width: 10; }
 
+  .works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .875rem; }
+  .work .works a { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
+  .shot { display: block; align-self: stretch; overflow: hidden; margin-bottom: .7rem; border: 1px solid var(--color-ui-normal); border-radius: 8px; }
+  .shot :global(img) { display: block; width: 100%; height: auto; transition: scale .6s cubic-bezier(.16, 1, .3, 1); }
+  .works a:hover .shot :global(img) { scale: 1.06; }
+  .works b { font-size: .9375rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text-normal); }
+  .works a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .works svg { display: inline-block; width: .7em; height: .7em; margin-left: .35em; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: .3rem 0 .4rem; }
+  .tags span { padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--color-text-muted) 12%, transparent); font-size: 11px; line-height: 17px; color: var(--body); }
+  .what { font-size: 13px; line-height: 1.5; color: var(--body); text-wrap: pretty; }
+
   .block { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--color-ui-normal); }
   .block h2 { margin-bottom: 1rem; }
   details { border-top: 1px solid var(--color-ui-normal); }
@@ -504,7 +538,7 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
   .chip [data-chip-clear] { min-width: 44px; justify-content: center; padding: 0 14px 0 8px; font-size: 18px; opacity: .7; }
   .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-  @media (prefers-reduced-motion: reduce) { .hero [role="button"], .x.hit, .thread :global(circle) { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero [role="button"], .x.hit, .thread :global(circle), .shot :global(img) { transition: none; } }
   @media (forced-colors: active) {
     .hero [role="button"][aria-pressed="true"], .x.hit { outline: 2px solid Highlight; }
     .thread { display: none !important; }
@@ -515,6 +549,7 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
   @media (max-width: 719px) { :global(html:has(.work[data-focus])) { scroll-padding-bottom: 80px; } }
   @media (min-width: 720px) {
     .chip { display: none; }
+    .works { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .chapter { grid-template-columns: 9rem minmax(0, 1fr); }
     .offers li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
     .split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }

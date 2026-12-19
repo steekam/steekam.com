@@ -207,6 +207,13 @@ export const services: Array<{ group: string; note?: string; offers: Array<{ pro
   },
 ];
 
+export const projects: Array<{ shot: 'patrium' | 'assetfix' | 'kwetupride' | 'sauti'; name: string; url: string; tags: string[]; text: string }> = [
+  { shot: 'patrium', name: 'Patrium Health', url: 'https://patriumhealth.com/', tags: ['Employer', 'Mobile'], text: 'AI-powered clinical platform for home health and hospice.' },
+  { shot: 'assetfix', name: 'AssetFix', url: 'https://assetfix.co/', tags: ['Employer', 'SaaS'], text: 'Asset and maintenance management, from registers to work orders.' },
+  { shot: 'kwetupride', name: 'KwetuPride', url: 'https://kwetupride.com/', tags: ['Client', 'Platform'], text: 'Mentorship and workplace reviews for LGBTQ+ professionals across Africa.' },
+  { shot: 'sauti', name: 'Sauti Sessions', url: 'https://sautisessions.com/', tags: ['Client', 'Website'], text: 'Civic storytelling and dialogue network, with live shows and documentaries.' },
+];
+
 export const stack = [
   { label: 'Web and mobile', items: ['TypeScript', 'React', 'React Native', 'Expo', 'Vue', 'Inertia.js', 'Tailwind CSS'] },
   { label: 'Backend', items: ['Node.js', 'NestJS', 'Python', 'FastAPI', 'Laravel', 'GraphQL', 'PostgreSQL', 'Redis'] },

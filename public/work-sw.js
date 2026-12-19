@@ -1,6 +1,6 @@
 // Keeps /work and the CV readable offline.
 // Pages and the PDF are network-first; hashed assets and icons are cache-first. Everything else passes through.
-const CACHE = 'work-v6';
+const CACHE = 'work-v7';
 const PDF = '/Stephen-Wanyee-CV.pdf';
 const ICONS = ['/favicon/favicon-16x16.png', '/favicon/favicon-32x32.png', '/favicon/favicon-48x48.png', '/favicon/favicon.ico', '/favicon/apple-touch-icon.png'];
 const PAGES = ['/work/'];
