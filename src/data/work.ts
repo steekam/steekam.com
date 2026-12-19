@@ -1,12 +1,10 @@
 import cv from './cv.json';
 
-export type Focus = 'full-stack' | 'backend' | 'mobile' | 'ai';
-export type ClaimId = keyof typeof cv.claims;
 export type RoleId = keyof typeof cv.roles;
+export type ClaimId = keyof typeof cv.claims;
 
-export interface Receipt { text: string; label: string; claim: ClaimId }
-export interface Reveal { text: string; focus: Focus[]; more: Array<string | Receipt>; posts?: string[]; tryOffline?: boolean }
-export type Paragraph = Array<string | Reveal>;
+export type Focus = 'full-stack' | 'backend' | 'mobile' | 'ai';
+const all: Focus[] = ['full-stack', 'backend', 'mobile', 'ai'];
 
 export const focuses: Array<{ slug: Focus; phrase: string; short: string }> = [
   { slug: 'full-stack', phrase: 'full-stack products', short: 'Full-stack' },
@@ -15,15 +13,21 @@ export const focuses: Array<{ slug: Focus; phrase: string; short: string }> = [
   { slug: 'ai', phrase: 'AI features people review', short: 'AI' },
 ];
 
+export const headline = `I build ${focuses.slice(0, -1).map((focus) => focus.phrase).join(', ')} and ${focuses.at(-1)!.phrase}.`;
+
+export interface Receipt { text: string; label: string; claim: ClaimId }
+export interface Reveal { text: string; focus: Focus[]; more: Array<string | Receipt> }
+export type Paragraph = Array<string | Reveal>;
+
 const r = (text: string, label: string, claim: ClaimId): Receipt => ({ text, label, claim });
 
 export const story: Paragraph[] = [
   [
-    "I'm Stephen (Kamau) Wanyee, a product engineer in Nairobi with ",
+    "I'm Stephen Wanyee, a product engineer in Nairobi with ",
     {
       text: 'six years',
       focus: [],
-      more: ['Since January 2020, at Patrium Health, Kinetic Education, Identigate and Slash Dot Labs. Mostly TypeScript and Python, with React, React Native, Vue, Node.js, Django and Laravel along the way.'],
+      more: ['Since January 2020, at Patrium Health, Kinetic Education, Identigate and Slash Dot Labs. Mostly TypeScript and Python, with React, React Native, Vue, Node.js and Laravel along the way.'],
     },
     ' of web, mobile, backend and AI work, often from customer discovery to production.',
   ],
@@ -38,8 +42,6 @@ export const story: Paragraph[] = [
         ' from about 30 seconds to under two, and added an ', r('MMKV cache', 'Offline data', 'pat-offline-persistence'),
         ' so visit data loads without a connection.',
       ],
-      posts: ['react-query-is-not-your-offline-database'],
-      tryOffline: true,
     },
     ' and build ',
     {
@@ -48,7 +50,7 @@ export const story: Paragraph[] = [
       more: [
         r('FastAPI pipelines', 'AI pipeline', 'pat-ai-pipeline'), ' turn recordings and referral documents into structured notes. The clinician can ',
         r('review, correct or regenerate', 'Human review', 'pat-ai-review-loop'), ' each one and keeps control of the final record. I rebuilt visit processing on ',
-        r('Temporal', 'Orchestration', 'pat-llm-orchestration'), ' to spread the load across model providers, give each agency a fair share and cut provider errors from about 30% of requests.',
+        r('Temporal', 'Orchestration', 'pat-llm-orchestration'), ' with batching by token size, a fair share for each agency and failover between providers, which took failed model requests from about 30% to none.',
       ],
     },
     '.',
@@ -63,7 +65,7 @@ export const story: Paragraph[] = [
         r('Kotlin and Swift', 'Native audio', 'pat-native-audio'), ' audio sinks, so one microphone feeds both a live stream and a local recording.',
       ],
     },
-    ', and my fixes stopped the customer reports. Later I ',
+    ', and the fixes that followed stopped the customer reports. Later I ',
     {
       text: 'rebuilt capture so an interrupted recording can be repaired',
       focus: ['mobile', 'backend'],
@@ -71,7 +73,6 @@ export const story: Paragraph[] = [
         'The new recorder saves durable segments. On the server, ', r('audio repair', 'Media repair', 'pat-media-repair'),
         ' rebuilds the missing metadata of an interrupted file from a healthy sibling segment and validates it before merging.',
       ],
-      posts: ['recording-is-a-distributed-system'],
     },
     '.',
   ],
@@ -86,7 +87,6 @@ export const story: Paragraph[] = [
         'Submission ', r('keeps the work on the phone until the record system confirms it', 'EMR', 'pat-ehr'), ' and prevents duplicate records. In the ',
         r('NestJS and GraphQL', 'Batching', 'pat-graphql-batching'), ' services, related reads from one request are batched into a single query.',
       ],
-      posts: ['offline-queues-that-dont-lie', 'batching-graphql-field-resolvers-with-one-microtask'],
     },
     ' that sends each finished visit once, even if the connection drops, and ',
     {
@@ -101,7 +101,7 @@ export const story: Paragraph[] = [
     '.',
   ],
   [
-    'Hospice physicians needed to file certifications in a health record system with no API for them. Instead of a three-month integration, I ',
+    "Hospice physicians needed to file certifications in a health record system with no API for them. Working from the customer's requirements and what our web platform already did, I ",
     {
       text: 'built a Chrome side panel in two weeks',
       focus: ['full-stack'],
@@ -120,16 +120,16 @@ export const story: Paragraph[] = [
       more: [
         'Work had gone about three weeks at a time with nothing to show, so I introduced ', r('two-week cycles', 'Cadence', 'kin-cadence'),
         ' that each ended in a demo. I also set up ', r('shared abstractions, conventions and faster CI', 'Launch', 'kin-launch'),
-        ' in the Django and React codebase. At school workshops I ', r('watched students use it', 'Field feedback', 'kin-replay'),
+        '. At school workshops I ', r('watched students use it', 'Field feedback', 'kin-replay'),
         ' and fixed what got in their way. ', r('Two cohorts', 'Outcome', 'kin-cohorts'), ' completed their programs on it.',
       ],
     },
     '. At Identigate, I ',
     {
-      text: 'built every module of AssetFix',
+      text: 'built the first modules of AssetFix',
       focus: ['full-stack', 'backend'],
       more: [
-        r('The MVP', 'Full-stack MVP', 'ide-assetfix-mvp'), ' ran on Laravel, Vue and Inertia.js, and its sales demos helped close clients. I worked ',
+        r('The first modules', 'Asset management', 'ide-assetfix-mvp'), " were shaped around the first customer's needs, ran on Laravel, Vue and Inertia.js, and helped close that customer. I worked ",
         r('test-first with Pest', 'Testing', 'ide-tdd'), ' and added ', r('barcode tagging', 'Barcodes', 'ide-barcodes'),
         ' so staff scan an asset to track where it moves.',
       ],
@@ -138,60 +138,104 @@ export const story: Paragraph[] = [
   ],
 ];
 
-export const services: Array<{ title: string; text: string; focus: Focus[] }> = [
+export const services: Array<{ group: string; note?: string; offers: Array<{ problem: string; focus: Focus[]; text: string }> }> = [
   {
-    title: 'Ship a feature across the stack',
-    text: 'From customer discovery through the API, the web or mobile client and the release, behind feature flags and a phased rollout.',
-    focus: ['full-stack'],
+    group: 'Fix what you have',
+    note: 'We start with a call where you walk me through the product and the codebase. After a 48-hour audit you get the findings, what to fix first and a proposed way to work together.',
+    offers: [
+      {
+        problem: 'Your prototype works, and now real users are coming',
+        focus: ['full-stack', 'mobile'],
+        text: 'However it was built, AI tools included, I find what will break, such as slow screens, missing checks and untested code, and fix it without throwing the work away.',
+      },
+      {
+        problem: 'Every change is slow or risky',
+        focus: ['full-stack'],
+        text: 'I take over the codebase, including one your developer left behind, and fix it in stages while you keep shipping.',
+      },
+      {
+        problem: 'Your app or API is slow',
+        focus: ['mobile', 'backend'],
+        text: 'I measure first, then fix slow startup, heavy screens, slow endpoints and slow queries.',
+      },
+      {
+        problem: 'Your cloud bill keeps growing',
+        focus: ['backend'],
+        text: 'I map your architecture on AWS or GCP, find what is over-provisioned, size it properly and tighten permissions along the way.',
+      },
+    ],
   },
   {
-    title: 'Make background work reliable',
-    text: 'Job queues and health record integrations that resume after a crash or a lost connection, and never write the same record twice.',
-    focus: ['backend'],
+    group: 'Catch problems early',
+    offers: [
+      {
+        problem: 'Every release brings new bugs, and users find them first',
+        focus: ['full-stack', 'backend', 'mobile'],
+        text: 'I add error tracking, tracing, metrics and alerts so you see failures early and can trace them to a cause. Feature flags and rollbacks keep a bad release small.',
+      },
+      {
+        problem: 'Your team is buried in repeat work',
+        focus: ['backend', 'ai'],
+        text: 'Those alerts, bug reports and support emails can get a first pass from an agent before a person reviews them. Routine steps run as automations.',
+      },
+    ],
   },
   {
-    title: 'Own a React Native app',
-    text: 'Startup time, offline data, native audio modules in Kotlin and Swift, Expo builds and over-the-air updates.',
-    focus: ['mobile'],
-  },
-  {
-    title: 'Put LLM features into production',
-    text: 'Pipelines that turn recordings and documents into structured records, review tools that leave the final say with a person, and evaluations that test each prompt or model change on quality and cost.',
-    focus: ['ai'],
-  },
-  {
-    title: 'Help founders make technical calls',
-    text: 'Decide what to build now and what can wait, find a faster route than a long integration, and set up the delivery cycle, conventions and CI a small team ships with.',
-    focus: ['full-stack'],
+    group: 'Build what is missing',
+    offers: [
+      {
+        problem: 'You want AI doing a real job',
+        focus: ['ai'],
+        text: 'Workflows that turn audio and documents into data, or assistants that answer from your own content and act through your API. I also fix AI features that fail or cost too much.',
+      },
+      {
+        problem: 'Your product needs something new',
+        focus: ['full-stack', 'mobile'],
+        text: 'Payments, voice recording or offline support, shipped into the product you already have.',
+      },
+      {
+        problem: 'Two systems need to talk, and one was not built for it',
+        focus: ['backend'],
+        text: 'I integrate through the API where there is one. Where there is none, I use automation or a browser extension.',
+      },
+      {
+        problem: 'You are starting from an idea',
+        focus: ['full-stack', 'mobile'],
+        text: 'A prototype in front of real users first, then the web or mobile app through to release.',
+      },
+    ],
   },
 ];
 
-export const jobs: Array<{ role: RoleId; name: string; years: string; focus: Focus[] }> = [
-  { role: 'patrium', name: 'Patrium Health', years: 'Oct 2023 to now', focus: ['full-stack', 'backend', 'mobile', 'ai'] },
-  { role: 'kinetic', name: 'Kinetic Education', years: '2022 to 2023', focus: ['full-stack'] },
-  { role: 'identigate', name: 'Identigate', years: '2021 to 2022', focus: ['full-stack', 'backend'] },
-  { role: 'slashdot', name: 'Slash Dot Labs', years: '2020', focus: ['backend'] },
+export const stack = [
+  { label: 'Web and mobile', items: ['TypeScript', 'React', 'React Native', 'Expo', 'Vue', 'Inertia.js', 'Tailwind CSS'] },
+  { label: 'Backend', items: ['Node.js', 'NestJS', 'Python', 'FastAPI', 'Laravel', 'GraphQL', 'PostgreSQL', 'Redis'] },
+  { label: 'AI', items: ['LiteLLM', 'AWS Bedrock', 'Weaviate', 'Langfuse', 'Temporal', 'LiveKit'] },
+  { label: 'Cloud and tooling', items: ['AWS', 'GCP', 'Railway', 'GitLab CI/CD', 'Sentry', 'Windmill', 'Playwright', 'Maestro'] },
+];
+
+export const jobs: Array<{ role: RoleId; name: string; years: string; focus: Focus[]; overview: string }> = [
+  { role: 'patrium', name: 'Patrium Health', years: '2023 to now', focus: all, overview: 'Mobile, backend, AI, integrations, web, reliability and cloud work on a home health product, where I own the React Native app.' },
+  { role: 'kinetic', name: 'Kinetic Education', years: '2022 to 2023', focus: ['full-stack'], overview: 'Led a three-person team from prototype to launch, and advised client projects on performance and legacy code.' },
+  { role: 'identigate', name: 'Identigate', years: '2021 to 2022', focus: ['full-stack', 'backend'], overview: "Built the first modules of an asset management product around its first customer's needs." },
+  { role: 'slashdot', name: 'Slash Dot Labs', years: '2020', focus: ['backend'], overview: 'Payments, production web apps and continuous integration.' },
 ];
 
 export const patriumGroups: Array<{ label: string; focus: Focus[]; claims: ClaimId[] }> = [
-  { label: 'Mobile', focus: ['mobile', 'full-stack'], claims: ['pat-mobile-fullstack', 'pat-recording-recovery', 'pat-memory', 'pat-dense-documents', 'pat-expo-release'] },
-  { label: 'Backend and AI', focus: ['backend', 'ai'], claims: ['pat-node-services', 'pat-ai-review-loop', 'pat-llm-reliability', 'pat-support-rag', 'pat-graphql-batching'] },
-  { label: 'Web and browser extension', focus: ['full-stack'], claims: ['pat-extension-fast', 'pat-react-tools', 'pat-directus', 'pat-agency-config'] },
-  { label: 'Shipping and operations', focus: ['full-stack', 'backend', 'mobile', 'ai'], claims: ['pat-release-flags', 'pat-telemetry', 'pat-e2e-tests', 'pat-aws-ops', 'pat-coding-agents'] },
+  { label: 'Mobile', focus: ['mobile', 'full-stack'], claims: ['pat-mobile-fullstack', 'pat-expo-release', 'pat-cold-boot', 'pat-memory', 'pat-durable-queue', 'pat-offline-persistence', 'pat-native-audio'] },
+  { label: 'Backend', focus: ['backend'], claims: ['pat-node-services', 'pat-graphql-batching'] },
+  { label: 'AI', focus: ['ai'], claims: ['pat-ai-pipeline', 'pat-ai-review-loop', 'pat-llm-orchestration', 'pat-llm-reliability', 'pat-eval-loop', 'pat-support-rag'] },
+  { label: 'Integrations', focus: ['backend'], claims: ['pat-integrations', 'pat-ehr'] },
+  { label: 'Web and browser extension', focus: ['full-stack'], claims: ['pat-extension-fast', 'pat-react-tools', 'pat-directus', 'pat-agency-config', 'pat-dense-documents'] },
+  { label: 'Reliability', focus: all, claims: ['pat-telemetry', 'pat-release-flags', 'pat-recording-recovery', 'pat-media-repair', 'pat-e2e-tests'] },
+  { label: 'Cloud and tooling', focus: all, claims: ['pat-aws-ops', 'pat-windmill', 'pat-coding-agents'] },
 ];
 
 // Shorter CV variants that combine claims already on the page.
-export const mergedClaims: ClaimId[] = ['pat-mobile-agents', 'pat-ai-records', 'pat-offline-sync'];
-
-export const email = 'kamauwanyee@gmail.com';
-
-export const intro =
-  'Stephen (Kamau) Wanyee is a product engineer in Nairobi with six years of web, mobile, backend and applied AI work. ' +
-  'He owns the React Native app home health clinicians record visits with, and builds the services that turn each recording into notes a clinician reviews. ' +
-  'He also built a Chrome extension in two weeks in place of a three-month integration. Open to remote full-time, contract, part-time and advisory work. https://steekam.me/work/';
+export const mergedClaims: ClaimId[] = ['pat-mobile-agents', 'pat-ai-records', 'pat-offline-sync', 'pat-mobile-boot'];
 
 export function claimsFor(role: RoleId) {
-  return Object.entries(cv.claims).filter(([, c]) => c.role === role).map(([id, c]) => ({ id: id as ClaimId, text: c.text }));
+  return Object.entries(cv.claims).filter(([, c]) => c.role === role).map(([id]) => id as ClaimId);
 }
 
 // CV wording this page leaves out.
@@ -206,4 +250,22 @@ export function claimText(id: ClaimId) {
   return cut ? text.replace(cut, '') : text;
 }
 
+// For people introducing me for a job.
+export const intro = [
+  "Hi, I'd like to introduce you to Stephen Wanyee, in case you're hiring.",
+  'A product engineer who starts with the problem: who has it, and whether a new feature is even the answer. A rough goal is enough to get going: ask questions, test the idea, ship a first version, learn from what happens and fix it. What counts is whether things got better for the people using it.',
+  'T-shaped: goes deep on hard technical problems like performance and reliability, and covers the whole job around them, from talking to customers to architecture, releases and triage, across web, mobile, backend and AI. AI takes on the routine work, so that range goes further.',
+  'Based in Nairobi and open to remote work.',
+  [
+    'Email: kamauwanyee@gmail.com',
+    'Website: https://steekam.me/work/',
+    'LinkedIn: https://linkedin.com/in/swanyee',
+  ].join('\n'),
+].join('\n\n');
+
+export const email = 'kamauwanyee@gmail.com';
+
 export const roles = cv.roles;
+
+// One label per story paragraph after the opening one.
+export const chapters = ['Mobile and AI', 'Reliability', 'Delivery and evals', 'Integration', 'Before that'];

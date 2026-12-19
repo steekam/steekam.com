@@ -33,7 +33,7 @@
     },
     "pat-expo-release": {
       "role": "patrium",
-      "text": "Owned the Expo mobile release lifecycle: build pipelines, triage so Android and iOS builds both work, Expo and React Native upgrades, and over-the-air updates."
+      "text": "Own the Expo mobile release lifecycle: build pipelines, triage so Android and iOS builds both work, Expo and React Native upgrades, and over-the-air updates."
     },
     "pat-durable-queue": {
       "role": "patrium",
@@ -77,7 +77,7 @@
     },
     "pat-telemetry": {
       "role": "patrium",
-      "text": "Added correlation IDs, trace attribution, upload timing and outcome events across mobile, extension and API workflows, precise enough to trace production failures and fix them the same day."
+      "text": "Made production failures traceable and fixable the same day by adding correlation IDs, upload timing and outcome events across mobile, extension and API workflows."
     },
     "pat-e2e-tests": {
       "role": "patrium",
@@ -101,11 +101,11 @@
     },
     "pat-llm-orchestration": {
       "role": "patrium",
-      "text": "Rebuilt LLM visit processing on Temporal to spread load across providers within rate and token limits, with failover and per-agency fairness, cutting provider errors from about 30% of requests."
+      "text": "Rebuilt LLM visit processing on Temporal with token-aware batching, per-agency fairness, failover and custom recovery, taking failed provider requests from about 30% to none."
     },
     "pat-node-services": {
       "role": "patrium",
-      "text": "Shipped NestJS GraphQL services, including direct LLM calls, behind the mobile app, dashboard and extension, and with code generation helped cut their migration from serverless Node.js from months toward weeks."
+      "text": "Shipped NestJS GraphQL services, including direct LLM calls, behind the mobile app, dashboard and extension, and helped cut their migration off serverless Node.js from months toward weeks with code generation."
     },
     "pat-eval-loop": {
       "role": "patrium",
@@ -121,7 +121,7 @@
     },
     "pat-release-flags": {
       "role": "patrium",
-      "text": "Ship mobile, web and extension features from main behind flags, rolling risky ones out to one customer before all, with rollbacks ready."
+      "text": "Ship mobile, web and extension features from main behind flags, phasing risky ones, sometimes to one customer first, with rollbacks ready."
     },
     "pat-dense-documents": {
       "role": "patrium",
@@ -137,11 +137,11 @@
     },
     "pat-extension-fast": {
       "role": "patrium",
-      "text": "Built a Chrome extension side panel in two weeks on the dashboard's shared modules, instead of an estimated three-month EMR integration; physician users then grew from 5 to about 100."
+      "text": "Built a Chrome extension side panel within two weeks, scoped to a customer's requirements and reusing the web platform's existing features; physician users then grew from 5 to about 100."
     },
     "kin-launch": {
       "role": "kinetic",
-      "text": "Led a 3-person team that took an incomplete Django and React ed-tech prototype to launch within a 2-month window, using shared abstractions, code conventions, and faster CI."
+      "text": "Led a 3-person team that took a Django and React ed-tech platform from prototype to launch within a 2-month window, using shared abstractions, code conventions, and faster CI."
     },
     "kin-cohorts": {
       "role": "kinetic",
@@ -149,11 +149,15 @@
     },
     "kin-advisor": {
       "role": "kinetic",
-      "text": "Advised other agency projects on frontend performance and maintainability, modernizing legacy codebases without slowing delivery."
+      "text": "Advised the company's other client projects on frontend performance and maintainability, modernizing legacy codebases without slowing delivery."
     },
     "kin-cadence": {
       "role": "kinetic",
       "text": "Introduced two-week cycles that each ended in something to demo, test, and iterate on, replacing stretches of about three weeks with no visible result."
+    },
+    "kin-docs": {
+      "role": "kinetic",
+      "text": "Wrote internal documentation for the inherited codebase and the team's processes."
     },
     "kin-sessions": {
       "role": "kinetic",
@@ -165,7 +169,7 @@
     },
     "ide-assetfix-mvp": {
       "role": "identigate",
-      "text": "Built every module of AssetFix, an asset management SaaS, as a full-stack MVP in Laravel, Vue, Inertia.js and Tailwind CSS with APIs and queues; its sales demos helped close clients."
+      "text": "Built the first modules of AssetFix, an asset management SaaS, around the first customer's needs in Laravel, Vue, Inertia.js and Tailwind CSS, which helped close that customer."
     },
     "ide-barcodes": {
       "role": "identigate",
@@ -193,7 +197,7 @@
     },
     "hp-client": {
       "role": "hp",
-      "text": "Joined client requirements calls, team design sessions and client presentations while building modules for a school management system on an internship client project."
+      "text": "Joined the client's requirements calls, the team's design sessions and presentations of the finished work to the client."
     },
     "pat-mobile-agents": {
       "role": "patrium",
@@ -206,18 +210,31 @@
     "pat-offline-sync": {
       "role": "patrium",
       "text": "Designed an offline queue that resumes after lost connectivity and restarts, and shipped EMR submission that keeps work on the device until confirmed, without duplicate records."
+    },
+    "pat-integrations": {
+      "role": "patrium",
+      "text": "Integrated health record systems with and without APIs, using automation where there was no API and model calls for steps that need judgment on messy data."
+    },
+    "pat-windmill": {
+      "role": "patrium",
+      "text": "Built Windmill automations for support and other internal tasks."
+    },
+    "pat-mobile-boot": {
+      "role": "patrium",
+      "text": "Own the React Native mobile codebase from customer discovery to release, cut cold boot from about 30 seconds to under two, and ship full-stack work with the team."
     }
   },
   "general": {
     "title": "Full-Stack Product Engineer",
-    "summary": "Full-stack product engineer with 6 years building web, mobile, backend, and AI products in TypeScript, React, React Native, Vue, Node.js, and Python. Handles the work that breaks when requests fail, connections drop, or a model is wrong: durable workflows, LLM pipelines, integrations, and production diagnosis.",
+    "summary": "Full-stack product engineer with 6 years of production software experience who builds and fixes web and mobile products, from the phone to the server to the model. Works in TypeScript and Python on performance, reliability, integrations, and AI features a person can review.",
     "claims": [
-      "pat-mobile-fullstack",
-      "pat-ai-pipeline",
+      "pat-mobile-boot",
+      "pat-ai-records",
       "pat-llm-orchestration",
-      "pat-durable-queue",
-      "pat-cold-boot",
+      "pat-integrations",
+      "pat-telemetry",
       "kin-launch",
+      "kin-advisor",
       "kin-cadence",
       "ide-assetfix-mvp",
       "ide-tdd",

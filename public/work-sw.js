@@ -1,9 +1,9 @@
-// Keeps /work, the posts it links to and the CV readable offline.
-// Pages are network-first; hashed assets and the PDF are cache-first. Everything else passes through.
-const CACHE = 'work-v5';
+// Keeps /work and the CV readable offline.
+// Pages and the PDF are network-first; hashed assets and icons are cache-first. Everything else passes through.
+const CACHE = 'work-v6';
 const PDF = '/Stephen-Wanyee-CV.pdf';
 const ICONS = ['/favicon/favicon-16x16.png', '/favicon/favicon-32x32.png', '/favicon/favicon-48x48.png', '/favicon/favicon.ico', '/favicon/apple-touch-icon.png'];
-const PAGES = ['/work/', ...(new URL(location.href).searchParams.get('pages') ?? '').split(',').filter(Boolean)];
+const PAGES = ['/work/'];
 
 const pageKey = (pathname) => {
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
 
   if (url.pathname === PDF) {
-    event.respondWith(caches.match(PDF).then((cached) => cached ?? fetch(request)));
+    event.respondWith(networkFirst(request, PDF));
     return;
   }
   if (request.mode === 'navigate') {

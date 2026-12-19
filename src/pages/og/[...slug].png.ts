@@ -22,9 +22,9 @@ export const getStaticPaths = (async () => {
       params: { slug: 'work' },
       props: {
         title: 'I build full-stack products, backends that keep data consistent, React Native apps that work offline and AI features people review.',
-        excerpt: 'Product engineer in Nairobi. Open to remote full-time, contract and advisory work.',
+        excerpt: 'Product engineer in Nairobi. Open to remote full-time, contract, part-time and advisory work.',
         label: 'WORK',
-        author: 'Stephen (Kamau) Wanyee',
+        author: 'Stephen Wanyee',
       },
     },
     {
