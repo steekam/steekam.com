@@ -15,7 +15,7 @@ const latestPost = sortedPosts[0];
 const topics = [...new Set(posts.flatMap(post => post.data.topics || []))].sort();
 
 // SEO metadata
-const title = "Kamau Wanyee | Product Developer";
+const title = "Stephen Wanyee | Product Developer";
 const excerpt = latestPost.data.excerpt ?? '';
 const description = descriptionFromBody(
   `Product-focused full-stack developer writing about reliable tech products. ${excerpt}`
@@ -28,7 +28,7 @@ const description = descriptionFromBody(
   pageKind="home"
 >
   <div class="max-w-3xl px-4 sm:px-6 pb-20 mx-auto">
-    <h1 class="sr-only">Kamau Wanyee — Full-Stack Product Engineer</h1>
+    <h1 class="sr-only">Stephen Wanyee — Full-Stack Product Engineer</h1>
     <div class="muted leading-relaxed space-y-4">
       <p>
         Product-focused full-stack developer splitting time between React Native, TypeScript services, and

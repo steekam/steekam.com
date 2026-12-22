@@ -1,18 +1,18 @@
 import { ENV } from 'varlock/env';
 
 export const SITE_URL = ENV.SITE_URL;
-export const SITE_NAME = "Kamau Wanyee";
+export const SITE_NAME = "Stephen Wanyee";
 export const SITE_DESCRIPTION =
-  "Field notes from Kamau Wanyee on building reliable products with React Native, TypeScript, and backend systems.";
+  "Field notes from Stephen Wanyee on building reliable products with React Native, TypeScript, and backend systems.";
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const PERSON = {
   '@type': 'Person',
   '@id': PERSON_ID,
   name: SITE_NAME,
-  givenName: 'Kamau',
+  givenName: 'Stephen',
   familyName: 'Wanyee',
-  alternateName: 'steekam',
+  alternateName: ['steekam', 'Kamau Wanyee'],
   description: 'Product-focused full-stack developer writing about reliable React Native, TypeScript, and backend systems.',
   jobTitle: 'Product Developer',
   url: SITE_URL,

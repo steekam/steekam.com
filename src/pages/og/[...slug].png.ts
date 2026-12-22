@@ -13,7 +13,7 @@ export const getStaticPaths = (async () => {
     {
       params: { slug: 'home' },
       props: {
-        title: 'Kamau Wanyee',
+        title: 'Stephen Wanyee',
         excerpt: 'Field notes on reliable product engineering.',
         topic: 'Product developer',
       },
@@ -80,7 +80,7 @@ async function loadAssets() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, excerpt, topic, published, theme, label = 'FIELD NOTES', author = 'Kamau Wanyee' } = props as {
+  const { title, excerpt, topic, published, theme, label = 'FIELD NOTES', author = 'Stephen Wanyee' } = props as {
     label?: string;
     author?: string;
     title: string;

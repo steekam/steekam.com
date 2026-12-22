@@ -5,7 +5,7 @@ import Layout from "@/layouts/Layout.astro";
 const posts = await getCollection('posts');
 const topics = [...new Set(posts.flatMap(post => post.data.topics || []))].sort();
 
-const title = "Topics | Kamau Wanyee";
+const title = "Topics | Stephen Wanyee";
 const description = "Browse articles by topic.";
 ---
 

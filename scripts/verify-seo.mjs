@@ -180,7 +180,7 @@ for (const item of feed.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
 }
 
 const llms = await readFile(path.join(dist, 'llms.txt'), 'utf8');
-assert.match(llms, /^# Kamau Wanyee\n/, 'llms.txt has no site H1');
+assert.match(llms, /^# Stephen Wanyee\n/, 'llms.txt has no site H1');
 for (const url of llms.matchAll(/\]\((https:\/\/steekam\.me\/[^)]+\.md)\)/g)) {
   const markdownPath = path.join(dist, new URL(url[1]).pathname.slice(1));
   assert.ok(files.includes(markdownPath), `LLM link has no Markdown file: ${url[1]}`);

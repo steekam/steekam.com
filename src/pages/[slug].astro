@@ -22,7 +22,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 // SEO metadata
-const title = `${post.data.title} | Kamau Wanyee`;
+const title = `${post.data.title} | Stephen Wanyee`;
 const description = post.data.excerpt || descriptionFromBody(post.body ?? '', `Notes on ${post.data.title}.`);
 const publishedTime = post.data.published.toISOString();
 const modifiedTime = post.data.updated?.toISOString();
@@ -49,7 +49,7 @@ const image = postOgImage(post);
     <header class="mb-8">
       <h1 class="text-3xl font-normal mb-4">{post.data.title}</h1>
       <div class="text-sm muted flex items-center gap-2">
-        <span>By <a href="/" rel="author">Kamau Wanyee</a></span>
+        <span>By <a href="/" rel="author">Stephen Wanyee</a></span>
         <span>&middot;</span>
         <time datetime={post.data.published.toISOString()}>
           {formatDate(post.data.published.toISOString())}
