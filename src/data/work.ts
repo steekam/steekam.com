@@ -214,11 +214,39 @@ export const projects: Array<{ shot: 'patrium' | 'assetfix' | 'kwetupride' | 'sa
   { shot: 'sauti', name: 'Sauti Sessions', url: 'https://sautisessions.com/', tags: ['Client', 'Website'], text: 'Civic storytelling and dialogue network, with live shows and documentaries.' },
 ];
 
+export const skills: Array<{ group: string; items: Array<[string, string]> }> = [
+  { group: 'Understand the problem', items: [
+    ['Requirements gathering', 'Turning a vague ask into what must be true when it is done.'],
+    ['Customer discovery', 'Talking to the people who use the product, and watching them use it.'],
+    ['Mental models', "First principles, second-order effects, inversion, trade-offs and Chesterton's fence. I pick the one that fits the problem, not the one I know best."],
+    ['Process mapping and automation', 'Mapping how work flows today, then automating the repetitive, error-prone steps.'],
+  ] },
+  { group: 'Design the system', items: [
+    ['System design and architecture', 'Choosing boundaries, data flow and trade-offs that fit the product now and where it is heading.'],
+    ['Domain modelling', 'Naming things the way the business does, keeping separate models apart, and keeping the rules that must always hold in one place.'],
+    ['Integration design', 'Connecting systems through their APIs, or around them when there are none, translating at the edge.'],
+    ['Cloud computing', 'Servers, networking, access, cost and deployment on AWS, GCP, Cloudflare and Railway.'],
+  ] },
+  { group: 'Keep it running', items: [
+    ['Designing for failure', 'Timeouts, retries and isolation, on the assumption that every dependency will eventually be slow or down.'],
+    ['Performance engineering', 'Measuring first, then fixing the real bottleneck.'],
+    ['Observability', 'Logs, metrics, traces and alerts, so I hear about problems before customers do.'],
+    ['Testing and release', 'Tests, pipelines, flags and rollbacks that make shipping routine.'],
+    ['Evaluating AI', 'Measuring the quality and cost of model output instead of trusting a demo.'],
+  ] },
+  { group: 'Work with people', items: [
+    ['Planning and project management', 'Scoping, slicing work into steps that can be demoed, and keeping risk and stakeholders in view.'],
+    ['Technical leadership', 'Setting direction, conventions and review standards for a team.'],
+    ['Communication', 'Writing documentation, explaining trade-offs to non-engineers, presenting finished work.'],
+    ['Using AI tools well', 'Coding agents as a multiplier, with design and review decisions kept with me.'],
+  ] },
+];
+
 export const stack = [
   { label: 'Web and mobile', items: ['TypeScript', 'React', 'React Native', 'Expo', 'Vue', 'Inertia.js', 'Tailwind CSS'] },
   { label: 'Backend', items: ['Node.js', 'NestJS', 'Python', 'FastAPI', 'Laravel', 'GraphQL', 'PostgreSQL', 'Redis'] },
   { label: 'AI', items: ['LiteLLM', 'AWS Bedrock', 'Weaviate', 'Langfuse', 'Temporal', 'LiveKit'] },
-  { label: 'Cloud and tooling', items: ['AWS', 'GCP', 'Railway', 'GitLab CI/CD', 'Sentry', 'Windmill', 'Playwright', 'Maestro'] },
+  { label: 'Cloud and tooling', items: ['AWS', 'GCP', 'Cloudflare', 'Railway', 'GitLab CI/CD', 'Sentry', 'Windmill', 'Playwright', 'Maestro'] },
 ];
 
 export const jobs: Array<{ role: RoleId; name: string; years: string; focus: Focus[]; overview: string }> = [

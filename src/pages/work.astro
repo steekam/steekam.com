@@ -5,7 +5,7 @@ import assetfix from '@/assets/work/assetfix.jpg';
 import kwetupride from '@/assets/work/kwetupride.jpg';
 import patrium from '@/assets/work/patrium.jpg';
 import sauti from '@/assets/work/sauti.jpg';
-import { chapters, claimsFor, claimText, email, focuses, headline, intro, jobs, mergedClaims, patriumGroups, projects, roles, services, stack, story, type Receipt, type Reveal } from '@/data/work';
+import { chapters, claimsFor, claimText, email, focuses, headline, intro, jobs, mergedClaims, patriumGroups, projects, roles, services, skills, stack, story, type Receipt, type Reveal } from '@/data/work';
 
 const shots = { patrium, assetfix, kwetupride, sauti };
 const grouped = new Set([...patriumGroups.flatMap((group) => group.claims), ...mergedClaims]);
@@ -43,7 +43,7 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
     </p>
     <div class="rule">
       <span><span class="avail">Open to remote work: full-time, contract, part-time or advisory.</span> Nairobi, Kenya · EAT</span>
-      <span class="depth">Read <button type="button" data-depth="short" class="on" aria-pressed="true">short</button> / <button type="button" data-depth="long" aria-pressed="false">long</button></span>
+      <span class="depth">Story detail <button type="button" data-depth="short" class="on" aria-pressed="true">short</button> / <button type="button" data-depth="long" aria-pressed="false">long</button></span>
     </div>
 
     <section class="story" aria-label="About me">
@@ -76,22 +76,22 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
 
     <section aria-labelledby="help">
       <h2 id="help" class="pitch">I fix what you have before anyone suggests a rewrite.</h2>
-      {services.map(({ group, note, offers }) => (
+      {services.map(({ group, offers }) => (
         <div class="group">
           <h3>{group}</h3>
           <ul class="offers">
             {offers.map((offer) => (
-              <li data-dims={offer.focus.join(' ')}><b>{offer.problem}</b> {offer.text}</li>
+              <li class="fold" data-dims={offer.focus.join(' ')}><b data-fold>{offer.problem}</b> <span class="fp">{offer.text}</span></li>
             ))}
           </ul>
-          {note && <p class="note">{note}</p>}
         </div>
       ))}
+      <p class="start"><strong>How we start.</strong> {services.find((service) => service.note)?.note}</p>
       <p class="nudge">Is one of these your problem? <a href="#contact">Tell me about it</a></p>
     </section>
 
-    <section class="block" aria-labelledby="selected">
-      <h2 id="selected">Selected work</h2>
+    <section class="block" aria-labelledby="work">
+      <h2 id="work">Work</h2>
       <ul class="works">
         {projects.map((project) => (
           <li>
@@ -104,10 +104,7 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
           </li>
         ))}
       </ul>
-    </section>
-
-    <section class="block" aria-labelledby="background">
-      <h2 id="background">Background</h2>
+      <h3 id="background" class="subhead">Full background</h3>
       {jobs.map((job) => (
         <details data-dims={job.focus.join(' ')}>
           <summary>
@@ -127,23 +124,42 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
       <p class="note">Earlier: HP Research Lab, Strathmore University. BSc Informatics and Computer Science, Strathmore.</p>
     </section>
 
-    <section class="block" aria-labelledby="stack">
-      <h2 id="stack">Stack and tools</h2>
-      <dl class="stack">
-        {stack.map(({ label, items }) => (
-          <div>
-            <dt>{label}</dt>
-            <dd>{items.map((item) => <span>{item}</span>)}</dd>
+    <section class="block" aria-labelledby="skills">
+      <h2 id="skills">Skills and tools</h2>
+      <p class="lead">Tools change every few years. These are the skills I bring to whichever ones a project uses.</p>
+      <div class="skills">
+        {skills.map((entry, i) => (
+          <div class="fold" data-open={i === 0 ? '' : undefined}>
+            <h3><span data-fold>{entry.group}</span></h3>
+            <ul class="fp">
+              {entry.items.map(([name, text]) => <li><b>{name}</b> {text}</li>)}
+            </ul>
           </div>
         ))}
-      </dl>
+      </div>
+      <div class="callout">
+        <h3>Your stack does not have to match mine</h3>
+        <p>The tools below are how I have done this so far. I have moved between PHP, Django, Laravel, Node, Python and native Kotlin and Swift as the work needed. If your product runs on C#, Go or something I have not touched yet, the skills above still apply, and I learn the tooling on the job.</p>
+      </div>
+      <details class="tools">
+        <summary><span class="co">Tools I have used</span></summary>
+        <dl class="stack">
+          {stack.map(({ label, items }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{items.map((item) => <span>{item}</span>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <p class="nudge">Not sure which of these fits? <a href="#contact">Tell me what you are dealing with</a></p>
     </section>
 
     <section class="block" aria-labelledby="contact">
       <div class="split">
         <div class="side">
           <h2 id="contact">Work with me</h2>
-          <p class="sub">For a role, send the team and what you need owned. For a project, what the product does and what is going wrong.</p>
+          <p class="sub">I am open to remote full-time, contract, part-time and advisory work. For a role, send the team and what you need owned. For a project, what the product does and what is going wrong.</p>
           <div class="buttons">
             <a class="btn" href={mail('Inquiry: a role')}>Email me about a role</a>
             <a class="btn quiet" href={mail('Inquiry: a project')}>Email me about a project</a>
@@ -212,6 +228,28 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
     if (depth === 'short') reveals.forEach((x) => delete x.dataset.manual);
     syncOpen();
   }));
+
+  // On phones the long lists fold up. The CSS hides folded panels only when scripts run, so nothing is lost without them.
+  const phone = matchMedia('(max-width: 719px)');
+  const folds = [...root.querySelectorAll<HTMLElement>('[data-fold]')];
+  const syncFolds = () => folds.forEach((trigger) => {
+    if (phone.matches) {
+      trigger.setAttribute('role', 'button');
+      trigger.tabIndex = 0;
+      trigger.setAttribute('aria-expanded', String(trigger.closest('.fold')!.hasAttribute('data-open')));
+    } else {
+      trigger.removeAttribute('role');
+      trigger.removeAttribute('tabindex');
+      trigger.removeAttribute('aria-expanded');
+    }
+  });
+  folds.forEach((trigger) => onActivate(trigger, () => {
+    if (!phone.matches) return;
+    trigger.closest('.fold')!.toggleAttribute('data-open');
+    syncFolds();
+  }));
+  phone.addEventListener('change', syncFolds);
+  syncFolds();
 
   const phrases = [...root.querySelectorAll<HTMLElement>('.hero [data-focus]')];
   const share = root.querySelector<HTMLElement>('[data-share]')!;
@@ -481,6 +519,20 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
   .tags span { padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--color-text-muted) 12%, transparent); font-size: 11px; line-height: 17px; color: var(--body); }
   .what { font-size: 13px; line-height: 1.5; color: var(--body); text-wrap: pretty; }
 
+  .start { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--color-text-muted) 10%, transparent); font-size: 15px; line-height: 1.55; color: var(--body); }
+  .start strong { color: var(--color-text-normal); }
+  .lead { max-width: 34em; margin-bottom: 1.5rem; font-size: 1.0625rem; line-height: 1.55; color: var(--body); }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.75rem 2.5rem; }
+  .skills h3 { margin: 0 0 .25rem; font-size: 14px; line-height: 1.3; font-weight: 600; color: var(--color-text-normal); }
+  .skills li { padding: .7rem 0; border-bottom: 1px solid var(--color-ui-normal); font-size: 14px; line-height: 1.5; color: var(--body); }
+  .skills b { display: block; margin-bottom: 2px; font-size: 1rem; line-height: 1.35; font-weight: 600; color: var(--color-text-normal); }
+  .callout { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--color-text-muted) 10%, transparent); }
+  .callout h3 { margin: 0 0 .4rem; font-size: 1.0625rem; line-height: 1.3; font-weight: 600; color: var(--color-text-normal); }
+  .callout p { font-size: 15px; line-height: 1.6; color: var(--body); }
+  .tools { margin-top: 1.75rem; }
+  .tools .stack { padding-bottom: 1rem; }
+  .subhead { margin: 2.25rem 0 .5rem; font-size: 14px; line-height: 1.3; font-weight: 600; color: var(--color-text-normal); }
+
   .block { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--color-ui-normal); }
   .block h2 { margin-bottom: 1rem; }
   details { border-top: 1px solid var(--color-ui-normal); }
@@ -547,6 +599,12 @@ const [opening, ...rest] = story.map((paragraph) => paragraph.map((part) => (isR
     .btn { border: 1px solid ButtonText; }
   }
   @media (max-width: 719px) { :global(html:has(.work[data-focus])) { scroll-padding-bottom: 80px; } }
+  @media (max-width: 719px) and (scripting: enabled) {
+    .fold:not([data-open]) .fp { display: none; }
+    [data-fold] { display: block; cursor: pointer; padding: 10px 0; margin: -10px 0; }
+    [data-fold]::after { content: "+"; margin-left: .5em; font-weight: 400; color: var(--color-text-muted); }
+    .fold[data-open] [data-fold]::after { content: "\2212"; }
+  }
   @media (min-width: 720px) {
     .chip { display: none; }
     .works { grid-template-columns: repeat(4, minmax(0, 1fr)); }
